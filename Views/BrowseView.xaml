@@ -78,7 +78,7 @@
                        HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="500"/>
             <ScrollViewer x:Name="ResultsScroll" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"
                           ScrollChanged="Results_ScrollChanged">
-                <ItemsControl x:Name="Results">
+                <ItemsControl x:Name="Results" Margin="0,8,0,0">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Style="{StaticResource HoverCard}" Padding="12" Margin="0,0,0,8"

@@ -40,7 +40,7 @@
                 <TextBlock Text="No instances yet" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center"/>
             </StackPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <ItemsControl x:Name="Cards">
+                <ItemsControl x:Name="Cards" Margin="0,8,0,0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel/>

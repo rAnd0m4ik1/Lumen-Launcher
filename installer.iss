@@ -1,5 +1,5 @@
 #define MyAppName "Lumen"
-#define MyAppVersion "1.2.2"
+#define MyAppVersion "1.2.3"
 #define MyAppExe "Lumen.exe"
 
 [Setup]
@@ -36,4 +36,8 @@ Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"
 Name: "{userdesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Tasks: desktopicon
 
 [Run]
+Filename: "netsh"; Parameters: "advfirewall firewall add rule name=""{#MyAppName} P2P"" dir=in action=allow program=""{app}\{#MyAppExe}"" protocol=udp enable=yes profile=any"; Flags: runhidden waituntilterminated
 Filename: "{app}\{#MyAppExe}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
+
+[UninstallRun]
+Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""{#MyAppName} P2P"""; Flags: runhidden waituntilterminated

@@ -23,6 +23,7 @@ public partial class DetailView : UserControl
     private readonly DispatcherTimer _netTimer;
     private List<int> _ports = new();
     private string _rowsSig = "";
+    private string _lanSig = "";
     private bool _netAction;
     private static PeerNetwork? _room;
     private static string _roomCode = "";
@@ -65,6 +66,7 @@ public partial class DetailView : UserControl
             RunningGames.Changed -= OnGamesChanged;
             ShareWorld.Changed -= RefreshNet;
             _netTimer.Stop();
+            LanWorlds.Stop();
             UnbindLog();
             _menuLoad?.Cancel();
         };
@@ -96,16 +98,22 @@ public partial class DetailView : UserControl
         if (Tabs.SelectedIndex == LogTab)
         {
             _netTimer.Stop();
+            LanWorlds.Stop();
             BindLog();
             return;
         }
         UnbindLog();
         if (Tabs.SelectedIndex == NetworkTab)
         {
+            LanWorlds.Start();
             _netTimer.Start();
             RefreshNet();
         }
-        else _netTimer.Stop();
+        else
+        {
+            _netTimer.Stop();
+            LanWorlds.Stop();
+        }
         _ = RefreshTab();
     }
 
@@ -394,6 +402,7 @@ public partial class DetailView : UserControl
     }
 
     private sealed record WorldRow(string Title, string Sub, Visibility Join, PeerInfo Peer);
+    private sealed record LanRow(string Title, string Sub, Visibility Join, LanWorld World);
 
     private void RefreshNet()
     {
@@ -467,6 +476,19 @@ public partial class DetailView : UserControl
         {
             _rowsSig = sig;
             WorldList.ItemsSource = rows;
+        }
+
+        var lanRows = LanWorlds.Worlds.Select(w => new LanRow(
+            w.Motd != "" ? w.Motd : "LAN world",
+            $"{w.Address} · port {w.Port}", Visibility.Visible, w)).ToList();
+        LanState.Text = lanRows.Count == 0
+            ? "Nothing found on the local network. In game press Esc → Open to LAN, the world shows up here."
+            : "Worlds opened to LAN nearby — these need no code.";
+        var lanSig = string.Join("|", lanRows.Select(r => $"{r.Title}|{r.Sub}"));
+        if (lanSig != _lanSig)
+        {
+            _lanSig = lanSig;
+            LanList.ItemsSource = lanRows;
         }
     }
 
@@ -603,6 +625,17 @@ public partial class DetailView : UserControl
             _tunnels[key] = local;
         }
         _ = PlayFlow.PlayAsync(_inst, this, PlayBtn, $"127.0.0.1:{local}");
+    }
+
+    private void LanConnect_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: LanRow row }) return;
+        if (RunningGames.IsRunning(_inst.Config.Id))
+        {
+            LanState.Text = "Stop this pack first, then connect.";
+            return;
+        }
+        _ = PlayFlow.PlayAsync(_inst, this, PlayBtn, $"{row.World.Address}:{row.World.Port}");
     }
 
     private void CodeBox_KeyDown(object sender, KeyEventArgs e)

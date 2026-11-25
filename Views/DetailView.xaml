@@ -134,7 +134,7 @@
                     <Grid>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="0,8,0,0">
-                                <ItemsControl x:Name="ModsList" ItemTemplate="{StaticResource ContentCard}"/>
+                                <ItemsControl x:Name="ModsList" Margin="0,8,0,0" ItemTemplate="{StaticResource ContentCard}"/>
                             </StackPanel>
                         </ScrollViewer>
                         <ProgressBar x:Name="ModsBusy" IsIndeterminate="True" Height="3" VerticalAlignment="Top" Visibility="Collapsed"/>
@@ -144,7 +144,7 @@
                     <Grid>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="0,8,0,0">
-                                <ItemsControl x:Name="ShadersList" ItemTemplate="{StaticResource ContentCard}"/>
+                                <ItemsControl x:Name="ShadersList" Margin="0,8,0,0" ItemTemplate="{StaticResource ContentCard}"/>
                             </StackPanel>
                         </ScrollViewer>
                         <ProgressBar x:Name="ShadersBusy" IsIndeterminate="True" Height="3" VerticalAlignment="Top" Visibility="Collapsed"/>
@@ -154,7 +154,7 @@
                     <Grid>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="0,8,0,0">
-                                <ItemsControl x:Name="RpsList" ItemTemplate="{StaticResource ContentCard}"/>
+                                <ItemsControl x:Name="RpsList" Margin="0,8,0,0" ItemTemplate="{StaticResource ContentCard}"/>
                             </StackPanel>
                         </ScrollViewer>
                         <ProgressBar x:Name="RpsBusy" IsIndeterminate="True" Height="3" VerticalAlignment="Top" Visibility="Collapsed"/>
@@ -164,7 +164,7 @@
                     <Grid>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="0,8,0,0">
-                                <ItemsControl x:Name="WorldsList" ItemTemplate="{StaticResource ContentCard}"/>
+                                <ItemsControl x:Name="WorldsList" Margin="0,8,0,0" ItemTemplate="{StaticResource ContentCard}"/>
                             </StackPanel>
                         </ScrollViewer>
                         <ProgressBar x:Name="WorldsBusy" IsIndeterminate="True" Height="3" VerticalAlignment="Top" Visibility="Collapsed"/>
@@ -279,6 +279,39 @@
                                                   Visibility="Collapsed" SelectionChanged="PortPick_SelectionChanged"
                                                   AutomationProperties.Name="World port"/>
                                     </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Worlds on your network" Style="{StaticResource H2}"/>
+                                    <TextBlock x:Name="LanState" Style="{StaticResource Subtle}" FontSize="11.5"
+                                               Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                    <ItemsControl x:Name="LanList" Margin="0,10,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,0,0,6">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Title}" FontSize="13"
+                                                                   Foreground="{DynamicResource TextBrush}"/>
+                                                        <TextBlock Text="{Binding Sub}" Style="{StaticResource Subtle}"
+                                                                   FontSize="11" Margin="0,2,0,0"/>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Style="{StaticResource Accent}"
+                                                            Padding="12,6" HorizontalAlignment="Right"
+                                                            VerticalAlignment="Center" Tag="{Binding}"
+                                                            Click="LanConnect_Click" Visibility="{Binding Join}"
+                                                            AutomationProperties.Name="Connect to this LAN world">
+                                                        <TextBlock Text="Connect"/>
+                                                    </Button>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </StackPanel>
                             </Border>
 
