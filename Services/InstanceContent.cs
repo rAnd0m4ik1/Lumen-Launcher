@@ -361,7 +361,6 @@ public static class InstanceContent
             ReadString(r);
             var root = ReadCompound(r, 0);
             if (root == null) return null;
-            // Minecraft 26.x keeps the fields at the root and leaves Data empty; older versions nest them in Data.
             Dictionary<string, object?> d;
             if (root.TryGetValue("Data", out var data) && data is Dictionary<string, object?> nested && nested.Count > 0)
                 d = nested;

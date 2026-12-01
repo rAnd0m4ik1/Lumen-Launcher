@@ -438,6 +438,16 @@ public partial class SettingsView : UserControl
         MainWindow.Main?.SetBackgroundFx(mode);
     }
 
+    private void UiStyle_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_suppressAutoSave) return;
+        var s = AppServices.Settings;
+        s.UiStyle = ReferenceEquals(sender, UiPixel) ? "pixel" : "smooth";
+        s.Save();
+        ThemeService.ApplyUiStyle(s.UiStyle);
+        ThemeService.Apply(s.AccentColor);
+    }
+
     private void BackgroundSwatch_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: string id }) return;
@@ -513,8 +523,12 @@ public partial class SettingsView : UserControl
     private static void Pop(ScaleTransform scale, double to, double seconds)
     {
         var d = TimeSpan.FromSeconds(seconds);
-        scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(to, d));
-        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(to, d));
+        var sx = new DoubleAnimation(to, d);
+        var sy = new DoubleAnimation(to, d);
+        ThemeService.Step(sx);
+        ThemeService.Step(sy);
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, sx);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, sy);
     }
 
     private void AccentSwatch_Click(object sender, RoutedEventArgs e)
@@ -574,6 +588,9 @@ public partial class SettingsView : UserControl
         var light = string.Equals(s.ThemeMode, "light", StringComparison.OrdinalIgnoreCase);
         ThemeLight.IsChecked = light;
         ThemeDark.IsChecked = !light;
+        var pixel = string.Equals(s.UiStyle, "pixel", StringComparison.OrdinalIgnoreCase);
+        UiPixel.IsChecked = pixel;
+        UiSmooth.IsChecked = !pixel;
         var fx = BackgroundFX.ParseMode(s.BackgroundFx);
         FxOff.IsChecked = fx == FxMode.Off;
         FxTriangles.IsChecked = fx == FxMode.Triangles;

@@ -22,6 +22,7 @@ public class AppSettings
     public int DownloadThreads { get; set; } = 8;
     public string AccentColor { get; set; } = "#FF0A7DD6";
     public string ThemeMode { get; set; } = "dark";
+    public string UiStyle { get; set; } = "smooth";
     public string BackgroundPreset { get; set; } = "night";
     public string BackgroundStyle { get; set; } = "gradient";
     public string BackgroundFx { get; set; } = "off";

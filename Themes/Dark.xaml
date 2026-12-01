@@ -54,8 +54,21 @@
 
     <FontFamily x:Key="UiFont">Segoe UI Variable Display, Segoe UI</FontFamily>
 
+    <CornerRadius x:Key="RadCard">14</CornerRadius>
+    <CornerRadius x:Key="RadTile">12</CornerRadius>
+    <CornerRadius x:Key="RadBtn">9</CornerRadius>
+    <CornerRadius x:Key="RadChip">7</CornerRadius>
+    <CornerRadius x:Key="RadPill">99</CornerRadius>
+    <CornerRadius x:Key="RadTop">13,13,0,0</CornerRadius>
+
+    <Thickness x:Key="EdgeBase">1</Thickness>
+    <Thickness x:Key="EdgeHover">1.6</Thickness>
+    <Thickness x:Key="EdgeRing">1.4</Thickness>
+
+    <Color x:Key="GlowColor">#FF0A7DD6</Color>
+
     <Style TargetType="{x:Type TextBlock}">
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
     </Style>
 
     <Style x:Key="H1" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
@@ -71,10 +84,10 @@
     <Style x:Key="CardIcon" TargetType="Border">
         <Setter Property="Width" Value="30"/>
         <Setter Property="Height" Value="30"/>
-        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource RadChip}"/>
         <Setter Property="Background" Value="{DynamicResource HairlineDarkBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource EdgeBase}"/>
         <Setter Property="Margin" Value="0,0,10,0"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
@@ -111,7 +124,7 @@
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Padding" Value="10,6"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -119,7 +132,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="8"
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource RadBtn}"
                             BorderBrush="{DynamicResource BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             RenderTransformOrigin="0.5,0.5">
@@ -127,10 +140,10 @@
                             <ScaleTransform/>
                         </Border.RenderTransform>
                         <Grid>
-                            <Border x:Name="flash" CornerRadius="8" Opacity="0" IsHitTestVisible="False"
+                            <Border x:Name="flash" CornerRadius="{DynamicResource RadBtn}" Opacity="0" IsHitTestVisible="False"
                                     Background="{DynamicResource HairlineBrush}"/>
-                            <Border x:Name="ring" CornerRadius="8" Opacity="0" IsHitTestVisible="False"
-                                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.4"/>
+                            <Border x:Name="ring" CornerRadius="{DynamicResource RadBtn}" Opacity="0" IsHitTestVisible="False"
+                                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="{DynamicResource EdgeRing}"/>
                             <ContentPresenter Margin="{TemplateBinding Padding}"
                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="Center"/>
@@ -142,7 +155,7 @@
                             <Setter TargetName="bd" Property="Effect">
                                 <Setter.Value>
                                     <DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.30"
-                                                      Color="{DynamicResource AccentColor}"/>
+                                                      Color="{DynamicResource GlowColor}"/>
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
@@ -210,7 +223,7 @@
     </Style>
 
     <Style x:Key="Outlined" TargetType="Button" BasedOn="{StaticResource Ghost}">
-        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource EdgeBase}"/>
     </Style>
 
     <Style TargetType="Button" BasedOn="{StaticResource Ghost}"/>
@@ -218,7 +231,7 @@
     <Style x:Key="Accent" TargetType="Button">
         <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}"/>
         <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Padding" Value="18,10"/>
@@ -226,16 +239,16 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10"
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource RadBtn}"
                             RenderTransformOrigin="0.5,0.5">
                         <Border.RenderTransform>
                             <ScaleTransform/>
                         </Border.RenderTransform>
                         <Grid>
-                            <Border x:Name="flash" CornerRadius="10" Opacity="0" IsHitTestVisible="False"
+                            <Border x:Name="flash" CornerRadius="{DynamicResource RadBtn}" Opacity="0" IsHitTestVisible="False"
                                     Background="{DynamicResource HairlineBrush}"/>
-                            <Border x:Name="ring" CornerRadius="10" Opacity="0" IsHitTestVisible="False"
-                                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.4"/>
+                            <Border x:Name="ring" CornerRadius="{DynamicResource RadBtn}" Opacity="0" IsHitTestVisible="False"
+                                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="{DynamicResource EdgeRing}"/>
                             <ContentPresenter Margin="{TemplateBinding Padding}"
                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>
@@ -246,7 +259,7 @@
                             <Setter TargetName="bd" Property="Effect">
                                 <Setter.Value>
                                     <DropShadowEffect BlurRadius="22" ShadowDepth="0" Opacity="0.55"
-                                                      Color="{DynamicResource AccentColor}"/>
+                                                      Color="{DynamicResource GlowColor}"/>
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
@@ -318,7 +331,7 @@
     <SolidColorBrush x:Key="AccentSeamBrush" Color="#33000000"/>
 
     <Style x:Key="SplitAccent" TargetType="Border">
-        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource RadBtn}"/>
         <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
         <Setter Property="RenderTransform">
@@ -332,7 +345,7 @@
                 <Setter Property="Effect">
                     <Setter.Value>
                         <DropShadowEffect BlurRadius="22" ShadowDepth="0" Opacity="0.55"
-                                          Color="{DynamicResource AccentColor}"/>
+                                          Color="{DynamicResource GlowColor}"/>
                     </Setter.Value>
                 </Setter>
             </Trigger>
@@ -358,7 +371,7 @@
     <Style x:Key="Segment" TargetType="Button">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}"/>
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Padding" Value="14,7"/>
@@ -394,7 +407,7 @@
 
     <Style x:Key="Danger" TargetType="Button" BasedOn="{StaticResource Ghost}">
         <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource EdgeBase}"/>
     </Style>
 
     <Style x:Key="Caption" TargetType="Button">
@@ -406,7 +419,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10" Margin="3,5"
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource RadBtn}" Margin="3,5"
                             RenderTransformOrigin="0.5,0.5">
                         <Border.RenderTransform>
                             <ScaleTransform/>
@@ -453,23 +466,23 @@
 
     <Style x:Key="NavButton" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{DynamicResource SubtleBrush}"/>
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Grid Margin="8,2">
-                        <Border x:Name="glow" CornerRadius="11" IsHitTestVisible="False" Opacity="0"
+                        <Border x:Name="glow" CornerRadius="{DynamicResource RadTile}" IsHitTestVisible="False" Opacity="0"
                                 Margin="2">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="{DynamicResource AccentColor}" Offset="0"/>
+                                    <GradientStop Color="{DynamicResource GlowColor}" Offset="0"/>
                                     <GradientStop Color="Transparent" Offset="0.75"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                         </Border>
-                        <Border x:Name="bd" CornerRadius="11" Padding="12,10" Background="Transparent">
+                        <Border x:Name="bd" CornerRadius="{DynamicResource RadTile}" Padding="12,10" Background="Transparent">
                             <Border.RenderTransform>
                                 <TranslateTransform/>
                             </Border.RenderTransform>
@@ -478,7 +491,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Border x:Name="bar" Width="3" Height="18" CornerRadius="2" Margin="-8,0,0,0"
+                                <Border x:Name="bar" Width="3" Height="18" CornerRadius="{DynamicResource RadChip}" Margin="-8,0,0,0"
                                         VerticalAlignment="Center" Opacity="0"
                                         RenderTransformOrigin="0.5,0.5"
                                         Background="{DynamicResource AccentBrush}">
@@ -525,14 +538,14 @@
                             </Trigger.ExitActions>
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource CardBrush}"/>
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource HairlineBrush}"/>
-                            <Setter TargetName="bd" Property="BorderThickness" Value="1"/>
+                            <Setter TargetName="bd" Property="BorderThickness" Value="{DynamicResource EdgeBase}"/>
                             <Setter TargetName="glow" Property="Opacity" Value="0.10"/>
                             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                             <Setter TargetName="icon" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
                             <Setter TargetName="icon" Property="Effect">
                                 <Setter.Value>
                                     <DropShadowEffect BlurRadius="12" ShadowDepth="0" Opacity="0.7"
-                                                      Color="{DynamicResource AccentColor}"/>
+                                                      Color="{DynamicResource GlowColor}"/>
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
@@ -558,14 +571,14 @@
 
     <Style x:Key="NavAction" TargetType="Button">
         <Setter Property="Foreground" Value="{DynamicResource SubtleBrush}"/>
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Margin="8,2">
-                        <Border x:Name="bd" CornerRadius="11" Padding="12,10" Background="Transparent">
+                        <Border x:Name="bd" CornerRadius="{DynamicResource RadTile}" Padding="12,10" Background="Transparent">
                             <Border.RenderTransform>
                                 <TranslateTransform/>
                             </Border.RenderTransform>
@@ -607,7 +620,7 @@
     </Style>
 
     <Style x:Key="SegButton" TargetType="RadioButton">
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource SubtleBrush}"/>
@@ -615,9 +628,9 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="bd" CornerRadius="9" Padding="16,8"
+                    <Border x:Name="bd" CornerRadius="{DynamicResource RadBtn}" Padding="16,8"
                             Background="{DynamicResource Bg2Brush}"
-                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{DynamicResource EdgeBase}"
                             RenderTransformOrigin="0.5,0.5">
                         <Border.RenderTransform>
                             <ScaleTransform/>
@@ -643,7 +656,7 @@
                         </EventTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentDimBrush}"/>
-                            <Setter TargetName="bd" Property="BorderThickness" Value="1.6"/>
+                            <Setter TargetName="bd" Property="BorderThickness" Value="{DynamicResource EdgeHover}"/>
                             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
@@ -662,26 +675,26 @@
         <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
         <Setter Property="Background" Value="{DynamicResource Bg2Brush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource EdgeBase}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Padding" Value="8,6"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
                     <Grid>
-                        <Border Background="{TemplateBinding Background}" CornerRadius="8"
+                        <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource RadBtn}"
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                             <Grid>
-                                <Border x:Name="wash" CornerRadius="7" Opacity="0" Background="{DynamicResource CardHoverBrush}"/>
+                                <Border x:Name="wash" CornerRadius="{DynamicResource RadChip}" Opacity="0" Background="{DynamicResource CardHoverBrush}"/>
                                 <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
                                 <TextBlock x:Name="ph" Text="{TemplateBinding Tag}" IsHitTestVisible="False"
                                            Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
                                            Opacity="0.4" FontStyle="Italic" Visibility="Collapsed"/>
                             </Grid>
                         </Border>
-                        <Border x:Name="ring" CornerRadius="8" Opacity="0" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.4"/>
+                        <Border x:Name="ring" CornerRadius="{DynamicResource RadBtn}" Opacity="0" IsHitTestVisible="False"
+                                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="{DynamicResource EdgeRing}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <MultiTrigger>
@@ -724,15 +737,15 @@
         <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
         <Setter Property="Background" Value="{DynamicResource Bg2Brush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource EdgeBase}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Padding" Value="8,6"/>
     </Style>
 
     <Style TargetType="CheckBox">
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Margin" Value="0,4"/>
@@ -741,9 +754,9 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal" Background="Transparent">
-                        <Border x:Name="box" Width="19" Height="19" CornerRadius="6" VerticalAlignment="Center"
+                        <Border x:Name="box" Width="19" Height="19" CornerRadius="{DynamicResource RadChip}" VerticalAlignment="Center"
                                 RenderTransformOrigin="0.5,0.5"
-                                Background="{DynamicResource Bg2Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1.4">
+                                Background="{DynamicResource Bg2Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{DynamicResource EdgeRing}">
                             <Border.RenderTransform>
                                 <ScaleTransform/>
                             </Border.RenderTransform>
@@ -823,7 +836,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RepeatButton">
-                    <Border Background="{TemplateBinding Background}" Height="5" CornerRadius="2.5" VerticalAlignment="Center"/>
+                    <Border Background="{TemplateBinding Background}" Height="5" CornerRadius="{DynamicResource RadChip}" VerticalAlignment="Center"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -835,7 +848,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border x:Name="knob" CornerRadius="7" Background="{DynamicResource TextBrush}"
+                    <Border x:Name="knob" CornerRadius="{DynamicResource RadChip}" Background="{DynamicResource TextBrush}"
                             RenderTransformOrigin="0.5,0.5">
                         <Border.RenderTransform>
                             <ScaleTransform/>
@@ -883,7 +896,7 @@
                 <ControlTemplate TargetType="Slider">
                     <Grid Background="Transparent" Margin="0,3">
                         <Grid Height="16" Margin="7,0,7,0" VerticalAlignment="Center">
-                            <Border Height="5" CornerRadius="2.5" VerticalAlignment="Center"
+                            <Border Height="5" CornerRadius="{DynamicResource RadChip}" VerticalAlignment="Center"
                                     Background="{DynamicResource ChipBrush}"/>
                             <Canvas x:Name="TickLayer" IsHitTestVisible="False"/>
                             <Track x:Name="PART_Track">
@@ -912,7 +925,7 @@
 
     <Style TargetType="ComboBoxItem">
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Padding" Value="8,6"/>
         <Setter Property="Template">
@@ -920,7 +933,7 @@
                 <ControlTemplate TargetType="ComboBoxItem">
                     <Border x:Name="bd" Background="Transparent" Padding="{TemplateBinding Padding}">
                         <Grid>
-                            <Border x:Name="wash" CornerRadius="7" Opacity="0" IsHitTestVisible="False"
+                            <Border x:Name="wash" CornerRadius="{DynamicResource RadChip}" Opacity="0" IsHitTestVisible="False"
                                     Background="{DynamicResource CardHoverBrush}"/>
                             <ContentPresenter/>
                         </Grid>
@@ -954,7 +967,7 @@
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         <Setter Property="Background" Value="{DynamicResource Bg2Brush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Height" Value="32"/>
         <Setter Property="Template">
@@ -965,8 +978,8 @@
                                       IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
-                                    <Border Background="{DynamicResource Bg2Brush}" CornerRadius="8"
-                                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                    <Border Background="{DynamicResource Bg2Brush}" CornerRadius="{DynamicResource RadBtn}"
+                                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{DynamicResource EdgeBase}">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
@@ -1018,8 +1031,8 @@
                                           ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/>
                         <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
                                IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
-                            <Border Background="{DynamicResource CardBrush}" CornerRadius="8" Margin="0,4,8,8"
-                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                            <Border Background="{DynamicResource CardBrush}" CornerRadius="{DynamicResource RadBtn}" Margin="0,4,8,8"
+                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{DynamicResource EdgeBase}"
                                     MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource Mode=TemplatedParent}}"
                                     MaxHeight="280">
                                 <ScrollViewer>
@@ -1036,7 +1049,7 @@
     <Style x:Key="ChipCombo" TargetType="ComboBox">
         <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}"/>
         <Setter Property="Background" Value="{DynamicResource AccentDimBrush}"/>
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="FontSize" Value="11.5"/>
         <Setter Property="Height" Value="24"/>
         <Setter Property="Template">
@@ -1047,7 +1060,7 @@
                                       IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
-                                    <Border x:Name="bd" Background="{DynamicResource AccentDimBrush}" CornerRadius="7"
+                                    <Border x:Name="bd" Background="{DynamicResource AccentDimBrush}" CornerRadius="{DynamicResource RadChip}"
                                             BorderThickness="0">
                                         <ctrl:Icon x:Name="chev" Glyph="ChevronDown" Size="10" Weight="2.2"
                                                    HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0"
@@ -1080,8 +1093,8 @@
                                    Text="{Binding SelectedItem, RelativeSource={RelativeSource TemplatedParent}}"/>
                         <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
                                IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
-                            <Border Background="{DynamicResource CardBrush}" CornerRadius="8" Margin="0,4,8,8"
-                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                            <Border Background="{DynamicResource CardBrush}" CornerRadius="{DynamicResource RadBtn}" Margin="0,4,8,8"
+                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{DynamicResource EdgeBase}"
                                     MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource Mode=TemplatedParent}}"
                                     MaxHeight="280">
                                 <ScrollViewer>
@@ -1103,13 +1116,13 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ProgressBar">
-                    <Border Background="{TemplateBinding Background}" CornerRadius="99">
+                    <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource RadPill}">
                         <Grid x:Name="PART_Track" ClipToBounds="True">
-                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="99"
+                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="{DynamicResource RadPill}"
                                     Background="{TemplateBinding Foreground}">
                                 <Border.Effect>
                                     <DropShadowEffect BlurRadius="8" ShadowDepth="0" Opacity="0.8"
-                                                      Color="{DynamicResource AccentColor}"/>
+                                                      Color="{DynamicResource GlowColor}"/>
                                 </Border.Effect>
                             </Border>
                         </Grid>
@@ -1126,12 +1139,12 @@
 
     <Style TargetType="TabItem">
         <Setter Property="Foreground" Value="{DynamicResource SubtleBrush}"/>
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
-                    <Border x:Name="bd" Margin="0,0,6,0" Padding="14,8" CornerRadius="8" Background="Transparent">
+                    <Border x:Name="bd" Margin="0,0,6,0" Padding="14,8" CornerRadius="{DynamicResource RadBtn}" Background="Transparent">
                         <ContentPresenter x:Name="hdr" ContentSource="Header" HorizontalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -1150,9 +1163,9 @@
 
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
-        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource RadCard}"/>
         <Setter Property="Padding" Value="14"/>
-        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource EdgeBase}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource HairlineDarkBrush}"/>
     </Style>
 
@@ -1162,7 +1175,7 @@
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource CardHoverBrush}"/>
                 <Setter Property="BorderBrush" Value="{DynamicResource AccentDimBrush}"/>
-                <Setter Property="BorderThickness" Value="1.6"/>
+                <Setter Property="BorderThickness" Value="{DynamicResource EdgeHover}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -1204,16 +1217,16 @@
     <Style x:Key="Tile" TargetType="Button">
         <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource HairlineDarkBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderThickness" Value="{DynamicResource EdgeBase}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
         <Setter Property="Padding" Value="12"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="bd" CornerRadius="12" Padding="{TemplateBinding Padding}"
+                    <Border x:Name="bd" CornerRadius="{DynamicResource RadTile}" Padding="{TemplateBinding Padding}"
                             Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             RenderTransformOrigin="0.5,0.5">
@@ -1243,7 +1256,7 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource CardHoverBrush}"/>
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentDimBrush}"/>
-                            <Setter TargetName="bd" Property="BorderThickness" Value="1.6"/>
+                            <Setter TargetName="bd" Property="BorderThickness" Value="{DynamicResource EdgeHover}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource Bg2Brush}"/>
@@ -1270,7 +1283,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="bd" Background="{DynamicResource CardBrush}" CornerRadius="10" Margin="0,4" Padding="10,8"
+                    <Border x:Name="bd" Background="{DynamicResource CardBrush}" CornerRadius="{DynamicResource RadBtn}" Margin="0,4" Padding="10,8"
                             RenderTransformOrigin="0.5,0.5">
                         <Border.RenderTransform>
                             <TranslateTransform/>
@@ -1283,7 +1296,7 @@
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            <Setter TargetName="bd" Property="BorderThickness" Value="1"/>
+                            <Setter TargetName="bd" Property="BorderThickness" Value="{DynamicResource EdgeBase}"/>
                         </Trigger>
                         <EventTrigger RoutedEvent="MouseEnter">
                             <BeginStoryboard>
@@ -1317,7 +1330,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ToolTip">
                     <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="1" CornerRadius="9" Padding="10,6"
+                            BorderThickness="{DynamicResource EdgeBase}" CornerRadius="{DynamicResource RadBtn}" Padding="10,6"
                             RenderTransformOrigin="0.5,1">
                         <Border.RenderTransform>
                             <TranslateTransform/>
@@ -1354,7 +1367,7 @@
                                 <Thumb>
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Border x:Name="tb" Background="{DynamicResource ThumbBrush}" CornerRadius="4"
+                                            <Border x:Name="tb" Background="{DynamicResource ThumbBrush}" CornerRadius="{DynamicResource RadChip}"
                                                     Margin="2,0" Opacity="0.72"/>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">

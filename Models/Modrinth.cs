@@ -33,6 +33,42 @@ public class Hit
     public System.Text.Json.JsonElement license { get; set; }
 }
 
+public class ProjectFull
+{
+    public string id { get; set; }
+    public string slug { get; set; }
+    public string project_type { get; set; }
+    public string title { get; set; }
+    public string description { get; set; }
+    public string body { get; set; }
+    public string icon_url { get; set; }
+    public List<string> categories { get; set; }
+    public List<string> additional_categories { get; set; }
+    public List<string> loaders { get; set; }
+    public long downloads { get; set; }
+    public long followers { get; set; }
+    public string published { get; set; }
+    public string updated { get; set; }
+    public LicenseInfo license { get; set; }
+    public List<GalleryImage> gallery { get; set; }
+}
+
+public class LicenseInfo
+{
+    public string id { get; set; }
+    public string name { get; set; }
+    public string url { get; set; }
+}
+
+public class GalleryImage
+{
+    public string url { get; set; }
+    public string raw_url { get; set; }
+    public bool featured { get; set; }
+    public string title { get; set; }
+    public string description { get; set; }
+}
+
 public class ProjectVersion
 {
     public string id { get; set; }
@@ -70,4 +106,3 @@ public class ModrinthFile
         public string sha512 { get; set; }
     }
 }
-

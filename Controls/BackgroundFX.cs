@@ -27,7 +27,7 @@ public sealed class BackgroundFX : FrameworkElement
     private const int MoteCount = 44;
     private const double LinkRange = 0.125;
     private const double PointerRange = 0.2;
-    private const double FrameTime = 1.0 / 30;
+    private static double FrameTime => ThemeService.Pixel ? 1.0 / 12 : 1.0 / 30;
 
     private static readonly int[] LayerCount = { 300, 130, 36 };
     private static readonly double[] LayerFall = { 11, 26, 58 };

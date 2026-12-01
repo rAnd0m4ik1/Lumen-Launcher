@@ -6,11 +6,6 @@ namespace CraftDeck.Services;
 
 public readonly record struct LanWorld(string Motd, IPAddress Address, int Port);
 
-/// <summary>
-/// Minecraft hosts running "Open to LAN" repeat an announcement to multicast 224.0.2.60:4445
-/// every 1.5 s, so listening there lists those worlds without typing any address.
-/// Same wire format as XMCL's lan.ts: [MOTD]name[/MOTD][AD]port[/AD].
-/// </summary>
 public static class LanWorlds
 {
     private static readonly TimeSpan Fresh = TimeSpan.FromSeconds(10);

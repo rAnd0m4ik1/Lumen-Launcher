@@ -31,9 +31,9 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Border Width="56" Height="56" CornerRadius="12" VerticalAlignment="Top"
+                    <Border Width="56" Height="56" CornerRadius="{DynamicResource RadTile}" VerticalAlignment="Top"
                             Background="{DynamicResource TileGradBrush}"
-                            BorderBrush="{DynamicResource HairlineDarkBrush}" BorderThickness="1">
+                            BorderBrush="{DynamicResource HairlineDarkBrush}" BorderThickness="{DynamicResource EdgeBase}">
                         <Grid>
                             <TextBlock Text="{Binding Letter}" FontSize="22" FontWeight="Bold"
                                        Visibility="{Binding LetterVis}"
@@ -90,9 +90,9 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Border x:Name="IconBox" Width="44" Height="44" CornerRadius="11" Margin="0,0,12,0"
+                <Border x:Name="IconBox" Width="44" Height="44" CornerRadius="{DynamicResource RadTile}" Margin="0,0,12,0"
                         VerticalAlignment="Center" Background="{DynamicResource TileGradBrush}"
-                        BorderBrush="{DynamicResource HairlineDarkBrush}" BorderThickness="1">
+                        BorderBrush="{DynamicResource HairlineDarkBrush}" BorderThickness="{DynamicResource EdgeBase}">
                     <Grid>
                         <Path x:Name="IconStar" Data="{StaticResource Spark}" Width="22" Height="22"
                               Stretch="Uniform" Opacity="0.5" Fill="{DynamicResource TextBrush}"
@@ -104,12 +104,17 @@
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock x:Name="SubInfo" FontSize="13" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="DirInfo" Style="{StaticResource Subtle}" FontSize="11" Margin="0,3,0,0"/>
                 </StackPanel>
-                <Button Grid.Column="2" Style="{StaticResource Ghost}" Click="Settings_Click" Margin="0,0,8,0"
-                        ToolTip="Instance settings" AutomationProperties.Name="Instance settings">
-                    <ctl:Icon Style="{StaticResource BtnIcon}" Margin="0" Glyph="Sliders" Size="16"/>
-                </Button>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <Button Style="{StaticResource Ghost}" Click="OpenGame_Click"
+                            ToolTip="Open modpack folder (.minecraft)" AutomationProperties.Name="Open modpack folder">
+                        <ctl:Icon Style="{StaticResource BtnIcon}" Margin="0" Glyph="Folder" Size="16"/>
+                    </Button>
+                    <Button Style="{StaticResource Ghost}" Click="Settings_Click" Margin="8,0,0,0"
+                            ToolTip="Instance settings" AutomationProperties.Name="Instance settings">
+                        <ctl:Icon Style="{StaticResource BtnIcon}" Margin="0" Glyph="Sliders" Size="16"/>
+                    </Button>
+                </StackPanel>
                 <Button Grid.Column="3" Style="{StaticResource Outlined}" Click="Add_Click" Margin="0,0,8,0"
                         AutomationProperties.Name="Add content">
                     <StackPanel Orientation="Horizontal">
@@ -235,8 +240,8 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <Border Background="{DynamicResource Bg2Brush}"
-                                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                                                CornerRadius="8" Padding="12,9">
+                                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{DynamicResource EdgeBase}"
+                                                CornerRadius="{DynamicResource RadBtn}" Padding="12,9">
                                             <TextBlock x:Name="CodeText" FontFamily="Consolas, Cascadia Mono, monospace"
                                                        FontSize="14.5" TextWrapping="Wrap"
                                                        AutomationProperties.Name="Multiplayer code"/>
@@ -364,7 +369,7 @@
         <Popup x:Name="VersionPopup" Grid.Row="2" Placement="Bottom" PlacementTarget="{x:Null}"
                HorizontalOffset="-266" VerticalOffset="6" StaysOpen="False" AllowsTransparency="True">
             <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1" CornerRadius="10" Padding="5" Width="300">
+                    BorderThickness="{DynamicResource EdgeBase}" CornerRadius="{DynamicResource RadTile}" Padding="5" Width="300">
                 <Grid MaxHeight="320">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>

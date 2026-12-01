@@ -4,10 +4,6 @@ using CraftDeck.Models;
 
 namespace CraftDeck.Services;
 
-/// <summary>
-/// Keeps one pack's LAN world announced to the peers of a P2P network,
-/// so sharing survives the launcher showing another tab or page.
-/// </summary>
 public static class ShareWorld
 {
     private static readonly DispatcherTimer Timer = new() { Interval = TimeSpan.FromSeconds(3) };
@@ -49,7 +45,6 @@ public static class ShareWorld
         Changed?.Invoke();
     }
 
-    /// <summary>Overrides the auto-picked port while the game keeps listening on it.</summary>
     public static void Pick(int port)
     {
         if (_inst == null || port <= 0 || !_ports.Contains(port)) return;
@@ -80,7 +75,6 @@ public static class ShareWorld
         }
         catch
         {
-            // A pack folder that vanished mid-tick is not worth a dialog; the next tick retries.
         }
         Changed?.Invoke();
     }

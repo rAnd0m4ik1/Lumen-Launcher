@@ -16,6 +16,7 @@ public partial class InstanceSettingsDialog : Window
     {
         InitializeComponent();
         WindowCorners.Apply(this);
+        ThemeService.ApplyTo(this);
         _inst = inst;
         NameBox.Text = inst.Config.Name;
         _glyph = InstanceIcons.FileOf(inst) == null ? inst.Config.Icon : "";

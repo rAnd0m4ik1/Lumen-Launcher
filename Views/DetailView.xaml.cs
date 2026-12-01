@@ -46,7 +46,6 @@ public partial class DetailView : UserControl
         Title.Text = inst.Config.Name;
         SubInfo.Text = "Minecraft " + inst.Config.MCVersion +
                        (inst.Config.Loader != LoaderKind.Vanilla ? $" · {inst.Config.Loader} {inst.Config.LoaderVersion}" : " · vanilla");
-        DirInfo.Text = inst.Dir;
         ShowIcon();
         _logTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
         _logTimer.Tick += (_, _) => FlushLog();

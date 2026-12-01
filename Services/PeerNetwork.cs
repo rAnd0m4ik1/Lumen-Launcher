@@ -11,10 +11,6 @@ public enum PeerState { Connecting, Online, Down }
 public readonly record struct PeerInfo(string Name, IPEndPoint Endpoint, PeerState State,
                                        int WorldPort, string WorldName);
 
-/// <summary>
-/// Serverless multiplayer: one UDP socket, an invite code that carries the network key,
-/// and a reliable ordered stream per TCP connection between two machines.
-/// </summary>
 public sealed class PeerNetwork : IAsyncDisposable
 {
     private const byte TypeHello = 0;
@@ -64,7 +60,6 @@ public sealed class PeerNetwork : IAsyncDisposable
 
     public static Task<PeerNetwork?> HostAsync(CancellationToken ct = default) => HostAsync(null, ct);
 
-    /// <summary>knownAddress is the loopback/LAN test path: the code advertises that address with this socket's own port.</summary>
     internal static async Task<PeerNetwork?> HostAsync(IPEndPoint? knownAddress, CancellationToken ct = default)
     {
         var net = new PeerNetwork(NetCode.NewKey()) { IsHost = true };
@@ -138,7 +133,6 @@ public sealed class PeerNetwork : IAsyncDisposable
         Changed?.Invoke();
     }
 
-    /// <summary>Listens on 127.0.0.1 and pipes that port into the peer's announced LAN world. Returns the local port.</summary>
     public int OpenLocalTunnel(PeerInfo peer)
     {
         if (peer.WorldPort <= 0) return -1;
@@ -211,8 +205,6 @@ public sealed class PeerNetwork : IAsyncDisposable
 
         var local = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
         var pipe = new Pipe(this, link, streamId, local);
-        // Registered before the connect finishes: the peer already treats this stream as open and
-        // keeps sending, and those bytes need somewhere to land while the world is being reached.
         lock (_gate) _pipes[(remote, streamId)] = pipe;
         pipe.Start();
         _ = pipe.ConnectAsync(new IPEndPoint(IPAddress.Loopback, port));
@@ -372,7 +364,6 @@ public sealed class PeerNetwork : IAsyncDisposable
             catch (SocketException ex) when (ex.SocketErrorCode is SocketError.ConnectionReset
                 or SocketError.ConnectionAborted or SocketError.Interrupted)
             {
-                // An ICMP answer for a peer that is simply not there yet; keep listening.
                 continue;
             }
             catch (SocketException)
@@ -601,7 +592,6 @@ public sealed class PeerNetwork : IAsyncDisposable
             }
         }
 
-        /// <summary>Caller holds _lock: nothing here may take the PeerNetwork lock.</summary>
         private void SendPacket(byte type, int streamId, ReadOnlySpan<byte> body)
         {
             if (PeerSalt == null) return;
@@ -618,16 +608,12 @@ public sealed class PeerNetwork : IAsyncDisposable
             _aes.Encrypt(nonce, body, packet.AsSpan(Header, body.Length),
                 packet.AsSpan(Header + body.Length, Tag), packet.AsSpan(0, Header));
             _lastSent = DateTime.UtcNow;
-            // Bare acks and keep-alives carry no body and use a separate number space, so losing one
-            // never leaves a hole in ordered delivery and they never need retransmit.
             if (body.Length > 0) _waiting[seq] = new Pending(packet, DateTime.UtcNow + Backoff(0), 0);
             _ = _net.SendRaw(packet, Remote);
         }
 
         public void Receive(byte type, int streamId, uint seq, uint ack, byte[] body)
         {
-            // A bare ack/keep-alive carries no ordered payload: consume the acknowledgement and stop,
-            // so the two sides never settle into confirming each other's confirmations.
             if ((seq & AckMarker) != 0)
             {
                 lock (_lock)
@@ -659,17 +645,12 @@ public sealed class PeerNetwork : IAsyncDisposable
                     {
                         _gaps.Remove(_recvSeq + 1);
                         _recvSeq++;
-                        // A bare ack or keep-alive is not worth confirming, otherwise the two sides
-                        // would go on acknowledging each other's acknowledgements forever.
                         if (next.Type != TypeData || next.Body.Length > 0) _ackPending = true;
                         (ready ??= new List<(byte, int, byte[])>()).Add(next);
                     }
                 }
                 else if (seq <= _recvSeq && (type != TypeData || body.Length > 0))
                 {
-                    // A retransmission of something already delivered means our ack for it got lost.
-                    // Without re-acknowledging here the sender would retry until the window fills up
-                    // and the link would look alive while moving nothing.
                     _ackPending = true;
                 }
             }
@@ -815,7 +796,6 @@ public sealed class PeerNetwork : IAsyncDisposable
             _toLocal = Channel.CreateUnbounded<byte[]>();
         }
 
-        /// <summary>Runs the loopback side of the tunnel; the pump waits for this before touching the socket.</summary>
         public async Task ConnectAsync(IPEndPoint target)
         {
             try
@@ -842,8 +822,6 @@ public sealed class PeerNetwork : IAsyncDisposable
         public bool Deliver(byte[] body)
         {
             if (Volatile.Read(ref _closed) != 0) return false;
-            // Whatever the peer sends is parked here until the loopback socket is ready, so a world
-            // that is slow to accept cannot be blamed for the bytes already on the wire.
             if (Interlocked.Add(ref _buffered, body.Length) > MaxBuffered)
             {
                 Interlocked.Add(ref _buffered, -body.Length);
@@ -922,7 +900,6 @@ public sealed class PeerNetwork : IAsyncDisposable
 
     private async Task SendRaw(byte[] packet, IPEndPoint to)
     {
-        // A failed send is never fatal: unconfirmed packets are retransmitted by the link timer.
         try { await _socket.SendAsync(packet, to); } catch { }
     }
 }

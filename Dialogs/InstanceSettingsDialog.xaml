@@ -11,7 +11,7 @@
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="34" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0"/>
     </shell:WindowChrome.WindowChrome>
-    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{DynamicResource EdgeBase}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="34"/>
@@ -22,7 +22,7 @@
                     BorderBrush="{DynamicResource HairlineDarkBrush}" BorderThickness="0,0,0,1">
                 <Grid>
                     <StackPanel Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
-                        <Border Width="16" Height="16" CornerRadius="4" Background="{DynamicResource AccentBrush}">
+                        <Border Width="16" Height="16" CornerRadius="{DynamicResource RadChip}" Background="{DynamicResource AccentBrush}">
                             <Path Width="9" Height="9" Stretch="None" Fill="{DynamicResource AccentFgBrush}"
                                   Data="M4.5,0 L5.5,3.5 L9,4.5 L5.5,5.5 L4.5,9 L3.5,5.5 L0,4.5 L3.5,3.5 Z"
                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -49,9 +49,9 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Border Width="64" Height="64" CornerRadius="14" VerticalAlignment="Top"
+                    <Border Width="64" Height="64" CornerRadius="{DynamicResource RadTile}" VerticalAlignment="Top"
                             Background="{DynamicResource TileGradBrush}"
-                            BorderBrush="{DynamicResource HairlineDarkBrush}" BorderThickness="1">
+                            BorderBrush="{DynamicResource HairlineDarkBrush}" BorderThickness="{DynamicResource EdgeBase}">
                         <Grid>
                             <Path x:Name="PreviewStar" Data="{StaticResource Spark}" Width="32" Height="32"
                                   Stretch="Uniform" Opacity="0.5" Fill="{DynamicResource TextBrush}"

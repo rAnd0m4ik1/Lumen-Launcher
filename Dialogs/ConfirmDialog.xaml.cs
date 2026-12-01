@@ -1,5 +1,6 @@
 using System.Windows;
 using CraftDeck.Controls;
+using CraftDeck.Services;
 
 namespace CraftDeck.Dialogs;
 
@@ -9,6 +10,7 @@ public partial class ConfirmDialog : Window
     {
         InitializeComponent();
         WindowCorners.Apply(this);
+        ThemeService.ApplyTo(this);
         Title = title;
         TitleText.Text = title;
         Question.Text = question;

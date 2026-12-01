@@ -76,7 +76,7 @@
                                 </Grid.Triggers>
                                 <Border Style="{StaticResource HoverCard}" Padding="0">
                                     <StackPanel>
-                                        <Border Height="88" CornerRadius="13,13,0,0" Background="{DynamicResource TileGradBrush}">
+                                        <Border Height="88" CornerRadius="{DynamicResource RadTop}" Background="{DynamicResource TileGradBrush}">
                                             <Grid>
                                                 <Grid x:Name="Glyph">
                                                     <Grid.RenderTransform>
@@ -96,7 +96,7 @@
                                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Grid>
                                                 <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0"
-                                                        Background="{DynamicResource AccentBrush}" CornerRadius="6" Padding="7,3">
+                                                        Background="{DynamicResource AccentBrush}" CornerRadius="{DynamicResource RadChip}" Padding="7,3">
                                                     <TextBlock Text="{Binding LoaderBadge}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentFgBrush}"/>
                                                 </Border>
                                             </Grid>
@@ -140,8 +140,8 @@
                 </ItemsControl>
             </ScrollViewer>
             <Popup x:Name="MorePopup" PlacementTarget="{x:Null}" StaysOpen="False" AllowsTransparency="True">
-                <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                        CornerRadius="10" Padding="4">
+                <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{DynamicResource EdgeBase}"
+                        CornerRadius="{DynamicResource RadTile}" Padding="4">
                     <StackPanel MinWidth="170">
                         <Button Style="{StaticResource Ghost}" HorizontalContentAlignment="Left" Click="OpenFolder_Click" AutomationProperties.Name="Open folder" >
                             <StackPanel Orientation="Horizontal">

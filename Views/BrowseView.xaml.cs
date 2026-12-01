@@ -154,22 +154,24 @@ public class BrowseCard : INotifyPropertyChanged
             byte[]? bytes = null;
             try { bytes = task.IsCompletedSuccessfully ? task.Result : null; } catch { }
             if (bytes == null) return;
-            Application.Current.Dispatcher.Invoke(() =>
-            {
-                var bi = new BitmapImage();
-                bi.BeginInit();
-                bi.CacheOption = BitmapCacheOption.OnLoad;
-                bi.StreamSource = new MemoryStream(bytes);
-                bi.EndInit();
-                bi.Freeze();
-                card.Icon = bi;
-            });
+            Application.Current.Dispatcher.Invoke(() => card.Icon = Decode(bytes));
         }, TaskScheduler.Default);
+    }
+
+    public static BitmapImage Decode(byte[] bytes)
+    {
+        var bi = new BitmapImage();
+        bi.BeginInit();
+        bi.CacheOption = BitmapCacheOption.OnLoad;
+        bi.StreamSource = new MemoryStream(bytes);
+        bi.EndInit();
+        bi.Freeze();
+        return bi;
     }
 
     internal static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
-    private static string Compact(long n) =>
+    internal static string Compact(long n) =>
         n >= 1_000_000 ? $"{n / 1_000_000.0:0.#}M"
         : n >= 1_000 ? $"{n / 1_000.0:0.#}K"
         : n.ToString();
@@ -200,16 +202,28 @@ public sealed class VersionRow
     public string Id { get; init; } = "";
     public string Label { get; init; } = "";
     public string Meta { get; init; } = "";
+    public string Mc { get; init; } = "";
+    public List<string> Loaders { get; init; } = new();
+    public string Published { get; init; } = "";
+    public string Downloads { get; init; } = "";
     public bool Picked { get; init; }
     public Visibility CheckVis => Picked ? Visibility.Visible : Visibility.Collapsed;
 
-    public VersionRow Pick(bool picked) => new() { Id = Id, Label = Label, Meta = Meta, Picked = picked };
+    public VersionRow Pick(bool picked) => new()
+    {
+        Id = Id, Label = Label, Meta = Meta, Mc = Mc, Loaders = Loaders,
+        Published = Published, Downloads = Downloads, Picked = picked,
+    };
 
     public static VersionRow From(ProjectVersion v) => new()
     {
         Id = v.id,
         Label = DropMc(string.IsNullOrWhiteSpace(v.version_number) ? v.name : v.version_number, v.game_versions),
         Meta = Parts(Take(v.game_versions, 3), CapAll(v.loaders, 2), BrowseCard.RelTime(v.date_published)),
+        Mc = Take(v.game_versions, 2) + (v.game_versions?.Count > 2 ? "…" : ""),
+        Loaders = (v.loaders ?? new()).ConvertAll(BrowseCard.Cap),
+        Published = BrowseCard.RelTime(v.date_published),
+        Downloads = BrowseCard.Compact(v.downloads),
     };
 
     public static VersionRow From(CFFile f, string? mc = null, string? loader = null)
@@ -222,6 +236,10 @@ public sealed class VersionRow
             Meta = Parts(string.Join(", ", mcs),
                          Take(CurseForgeService.LoadersOf(f, loader).Split(' '), 2),
                          BrowseCard.RelTime(f.fileDate)),
+            Mc = string.Join(", ", mcs.Take(2)) + (mcs.Count > 2 ? "…" : ""),
+            Loaders = CurseForgeService.LoadersOf(f, loader).Split(' ')
+                .Where(s => !string.IsNullOrWhiteSpace(s)).Select(BrowseCard.Cap).ToList(),
+            Published = BrowseCard.RelTime(f.fileDate),
         };
     }
 
@@ -375,17 +393,17 @@ public partial class BrowseView : UserControl
         catch { }
     }
 
-    private string FilterMc() =>
+    internal string FilterMc() =>
         VerPick.SelectedItem as string ?? (TargetInstance.SelectedItem as Instance)?.Config.MCVersion ?? "";
 
-    private string FilterLoader() =>
+    internal string FilterLoader() =>
         LoaderPick.SelectedItem as string ?? (TargetInstance.SelectedItem as Instance)?.Config.Loader.ToString() ?? "Fabric";
 
     private string? ShaderFilter() =>
         CurrentType == ContentType.Shader && TargetInstance.SelectedItem is Instance inst
             ? ShaderFormat.For(inst) : null;
 
-    private static string TLabel(ContentType t) => t switch
+    internal static string TLabel(ContentType t) => t switch
     {
         ContentType.Shader => "Shaders",
         ContentType.ResourcePack => "Resource packs",
@@ -397,25 +415,42 @@ public partial class BrowseView : UserControl
     private void SyncSearchHint() => SearchBox.Tag = "Search " + TLabel(CurrentType).ToLowerInvariant() + "…";
 
     private bool _targetWired;
+    private bool _targetSuppress;
 
     public void Prepare(string? instanceId)
     {
+        var keepId = (TargetInstance.SelectedItem as Instance)?.Config.Id;
         var list = AppServices.Instances.ListAll();
+        _targetSuppress = true;
         TargetInstance.ItemsSource = list;
-        if (instanceId != null)
-            TargetInstance.SelectedItem = list.FirstOrDefault(i => i.Config.Id == instanceId);
+        if (instanceId == null) instanceId = keepId;
+        TargetInstance.SelectedItem = instanceId == null
+            ? null : list.FirstOrDefault(i => i.Config.Id == instanceId);
         if (list.Count > 0 && TargetInstance.SelectedItem == null) TargetInstance.SelectedIndex = 0;
+        _targetSuppress = false;
         if (!_targetWired)
         {
             _targetWired = true;
-            TargetInstance.SelectionChanged += (_, _) => { SyncPicks(); SearchFresh(); };
+            TargetInstance.SelectionChanged += (_, _) =>
+            {
+                if (!_targetSuppress) { SyncPicks(); SearchFresh(); }
+            };
         }
         SyncPicks();
         _ = LoadVersionListAsync();
         if (Results.ItemsSource == null) SearchFresh();
     }
 
-    private ContentType CurrentType => Types[Math.Max(0, TypeBox.SelectedIndex)];
+    internal ContentType CurrentType => Types[Math.Max(0, TypeBox.SelectedIndex)];
+    internal Instance? Target => TargetInstance.SelectedItem as Instance;
+
+    internal void SelectTarget(Instance inst)
+    {
+        if (TargetInstance.ItemsSource is IEnumerable<Instance> list &&
+            list.FirstOrDefault(i => i.Config.Id == inst.Config.Id) is { } found)
+            TargetInstance.SelectedItem = found;
+        else TargetInstance.SelectedItem = inst;
+    }
     private bool OnCurseForge => SourceBox.SelectedIndex == 1;
     private string StateKey() =>
         $"{(TargetInstance.SelectedItem as Instance)?.Config.Id}|{(int)CurrentType}|{SourceBox.SelectedIndex}" +
@@ -524,13 +559,23 @@ public partial class BrowseView : UserControl
         }
     }
 
+    private void Card_Open(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left) return;
+        for (var d = e.OriginalSource as DependencyObject; d != null && !ReferenceEquals(d, sender);
+             d = VisualTreeHelper.GetParent(d))
+            if (d is Button or ComboBox) return;
+        if (sender is FrameworkElement { DataContext: BrowseCard card })
+            MainWindow.Main?.GoProject(this, card);
+    }
+
     private async void Install_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: BrowseCard card }) return;
         await InstallAsync(card);
     }
 
-    private async Task InstallAsync(BrowseCard card)
+    internal async Task InstallAsync(BrowseCard card)
     {
         if (card.Installing) return;
         var type = CurrentType;
@@ -597,7 +642,7 @@ public partial class BrowseView : UserControl
 
     private BrowseCard? _menuCard;
 
-    private string ComboKey() => $"{FilterMc()}|{FilterLoader()}|{(int)CurrentType}";
+    internal string ComboKey() => $"{FilterMc()}|{FilterLoader()}|{(int)CurrentType}";
 
     private async void Versions_Click(object sender, RoutedEventArgs e)
     {
@@ -647,14 +692,20 @@ public partial class BrowseView : UserControl
         }.Concat(files.Select(f => f.Pick(card.Pinned?.Id == f.Id))).ToList();
     }
 
-    private async Task<List<VersionRow>> LoadVersionsAsync(BrowseCard card)
+    internal async Task InstallPinnedAsync(BrowseCard card, VersionRow row)
+    {
+        card.Pinned = card.Files?.FirstOrDefault(f => f.Id == row.Id) ?? row;
+        await InstallAsync(card);
+    }
+
+    internal async Task<List<VersionRow>> LoadVersionsAsync(BrowseCard card, bool all = false)
     {
         var pack = CurrentType == ContentType.Modpack;
-        var mc = pack ? "" : FilterMc();
+        var mc = pack || all ? "" : FilterMc();
         var picked = FilterLoader();
-        var loader = pack || picked == "Vanilla" ? "" : picked;
+        var loader = pack || all || picked == "Vanilla" ? "" : picked;
         bool Fits(List<string>? values, string wanted) => wanted.Length == 0 || McVersions.Matches(values, wanted);
-        bool needsLoader = CurrentType == ContentType.Mod;
+        bool needsLoader = CurrentType == ContentType.Mod && !all;
         var format = ShaderFilter();
 
         if (card.Cf != null)

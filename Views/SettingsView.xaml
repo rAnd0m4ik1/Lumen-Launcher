@@ -28,6 +28,14 @@
                                          GroupName="theme" Checked="ThemeMode_Checked"/>
                         </StackPanel>
 
+                        <TextBlock Text="Interface" Style="{StaticResource Subtle}" Margin="0,16,0,0"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+                            <RadioButton x:Name="UiSmooth" Style="{StaticResource SegButton}" Content="Smooth"
+                                         GroupName="uistyle" Margin="0,0,8,0" Checked="UiStyle_Checked"/>
+                            <RadioButton x:Name="UiPixel" Style="{StaticResource SegButton}" Content="Pixel"
+                                         GroupName="uistyle" Checked="UiStyle_Checked"/>
+                        </StackPanel>
+
                         <TextBlock Text="Animated background" Style="{StaticResource Subtle}" Margin="0,16,0,0"/>
                         <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
                             <RadioButton x:Name="FxOff" Style="{StaticResource SegButton}" Content="Off"

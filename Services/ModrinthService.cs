@@ -49,6 +49,9 @@ public static class ModrinthService
         _ => inst.ModsDir,
     };
 
+    public static async Task<ProjectFull> GetProjectAsync(string slugOrId) =>
+        await Http.GetJsonAsync<ProjectFull>($"{Base}/project/{slugOrId}");
+
     public static async Task<List<ProjectVersion>> GetVersionsAsync(string projectId) =>
         await Http.GetJsonAsync<List<ProjectVersion>>($"{Base}/project/{projectId}/version");
 

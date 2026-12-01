@@ -18,6 +18,7 @@ public partial class App : Application
         {
             AppServices.Init();
             var settings = AppServices.Settings;
+            ThemeService.ApplyUiStyle(settings.UiStyle);
             ThemeService.ApplyTheme(settings.ThemeMode, settings.BackgroundPreset, settings.BackgroundStyle, settings.AccentColor);
             var w = new MainWindow();
             w.Show();

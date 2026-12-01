@@ -20,6 +20,7 @@ public class CFMod
     public CFLogo logo { get; set; }
     public long downloadCount { get; set; }
     public long favoriteCount { get; set; }
+    public string sourceUrl { get; set; }
     public string dateModified { get; set; }
     public List<CFFile> latestFiles { get; set; }
 }

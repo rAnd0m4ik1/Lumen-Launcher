@@ -1,0 +1,200 @@
+<UserControl x:Class="CraftDeck.Views.ProjectView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:CraftDeck.Controls">
+    <Grid Margin="24,20" MaxWidth="1080" HorizontalAlignment="Center">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource Ghost}" Width="30" Height="30" Padding="0" Click="Back_Click"
+                        VerticalAlignment="Center" AutomationProperties.Name="Back to Discover">
+                    <ctl:Icon Glyph="ChevronLeft" Size="14" Weight="2.2"/>
+                </Button>
+                <TextBlock Text="Discover" Style="{StaticResource Subtle}" FontSize="12.5" Cursor="Hand"
+                           VerticalAlignment="Center" Margin="12,0,0,0" MouseLeftButtonUp="Back_Click"
+                           AutomationProperties.Name="Back to Discover"/>
+                <TextBlock Text="›" Style="{StaticResource Subtle}" FontSize="13" VerticalAlignment="Center" Margin="7,0"/>
+                <TextBlock x:Name="CrumbType" Style="{StaticResource Subtle}" FontSize="12.5" VerticalAlignment="Center"/>
+                <TextBlock Text="›" Style="{StaticResource Subtle}" FontSize="13" VerticalAlignment="Center" Margin="7,0"/>
+                <Border Width="20" Height="20" CornerRadius="{DynamicResource RadChip}" VerticalAlignment="Center" Margin="0,0,7,0"
+                        Background="{DynamicResource TileGradBrush}">
+                    <Grid>
+                        <TextBlock x:Name="CrumbLetter" FontSize="11" FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Image x:Name="CrumbIcon" Width="18" Height="18" Visibility="Collapsed"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Grid>
+                </Border>
+                <TextBlock x:Name="CrumbTitle" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" MaxWidth="420"/>
+            </StackPanel>
+            <ComboBox x:Name="TargetBox" MinWidth="160" MaxWidth="230" Height="28" HorizontalAlignment="Right"
+                      VerticalAlignment="Center" SelectionChanged="Target_Changed"
+                      AutomationProperties.Name="Install into build">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="18" Margin="0,10,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="76" Height="76" CornerRadius="{DynamicResource RadTile}" VerticalAlignment="Top"
+                        Background="{DynamicResource TileGradBrush}"
+                        BorderBrush="{DynamicResource HairlineDarkBrush}" BorderThickness="{DynamicResource EdgeBase}">
+                    <Grid>
+                        <TextBlock x:Name="Letter" FontSize="30" FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Image x:Name="IconImage" Width="70" Height="70" Visibility="Collapsed"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="16,0,16,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="Title" FontSize="20" FontWeight="Bold"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="560"/>
+                        <TextBlock x:Name="Author" Style="{StaticResource Subtle}" FontSize="12.5"
+                                   VerticalAlignment="Bottom" Margin="9,0,0,2"/>
+                    </StackPanel>
+                    <TextBlock x:Name="Desc" Style="{StaticResource Subtle}" FontSize="12.5"
+                               TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <WrapPanel x:Name="Chips" Margin="0,9,0,0"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                            <ctl:Icon Style="{StaticResource StatIcon}" Glyph="Download"/>
+                            <TextBlock x:Name="DlCount" Style="{StaticResource Stat}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                            <ctl:Icon Style="{StaticResource StatIcon}" Glyph="Heart"/>
+                            <TextBlock x:Name="FlCount" Style="{StaticResource Stat}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <ctl:Icon Style="{StaticResource StatIcon}" Glyph="Clock"/>
+                            <TextBlock x:Name="UpdText" Style="{StaticResource Stat}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+                <Button Grid.Column="2" x:Name="InstallBtn" Style="{StaticResource Accent}" MinWidth="130"
+                        VerticalAlignment="Top" Margin="0,2,0,0" Click="Install_Click"
+                        AutomationProperties.Name="Install">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="InstallSpinner" Style="{StaticResource Spinner}"
+                                 Margin="0,0,7,0" VerticalAlignment="Center" Visibility="Collapsed">
+                            <Ellipse.RenderTransform><RotateTransform/></Ellipse.RenderTransform>
+                        </Ellipse>
+                        <ctl:Icon x:Name="InstallGlyph" Style="{StaticResource BtnIcon}" Glyph="Download"/>
+                        <TextBlock x:Name="InstallLabel" Text="Install"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <TabControl Grid.Row="2" x:Name="Tabs" Margin="0,14,0,0">
+            <TabItem Header="Description">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="BodyHost" Margin="0,10,0,10"/>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Versions">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Margin="12,6,12,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="130"/>
+                            <ColumnDefinition Width="160"/>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Version" Style="{StaticResource Subtle}" FontSize="11"/>
+                        <TextBlock Grid.Column="1" Text="Game version" Style="{StaticResource Subtle}" FontSize="11"/>
+                        <TextBlock Grid.Column="2" Text="Platform" Style="{StaticResource Subtle}" FontSize="11"/>
+                        <TextBlock Grid.Column="3" Text="Published" Style="{StaticResource Subtle}" FontSize="11"/>
+                        <TextBlock Grid.Column="4" Text="Downloads" Style="{StaticResource Subtle}" FontSize="11"/>
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="VersionRows" Margin="0,0,0,8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource HoverCard}" Padding="12,8" Margin="0,0,0,7">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="160"/>
+                                                <ColumnDefinition Width="90"/>
+                                                <ColumnDefinition Width="90"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Label}" FontSize="13" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Mc}" Style="{StaticResource Subtle}"
+                                                       FontSize="12" VerticalAlignment="Center" Margin="8,0,8,0"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <ItemsControl Grid.Column="2" ItemsSource="{Binding Loaders}"
+                                                          VerticalAlignment="Center">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border CornerRadius="{DynamicResource RadChip}" Padding="6,2" Margin="0,0,5,3"
+                                                                Background="{DynamicResource Bg2Brush}"
+                                                                BorderBrush="{DynamicResource BorderBrush}"
+                                                                BorderThickness="{DynamicResource EdgeBase}">
+                                                            <TextBlock Text="{Binding}" FontSize="10.5"
+                                                                       Foreground="{DynamicResource SubtleBrush}"/>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock Grid.Column="3" Text="{Binding Published}" Style="{StaticResource Subtle}"
+                                                       FontSize="12" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="4" Text="{Binding Downloads}" Style="{StaticResource Subtle}"
+                                                       FontSize="12" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="5" Style="{StaticResource Outlined}" Padding="12,6"
+                                                    VerticalAlignment="Center" Click="Version_Install" Tag="{Binding}"
+                                                    AutomationProperties.Name="Install this version">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <ctl:Icon Style="{StaticResource BtnIcon}" Glyph="Download"/>
+                                                    <TextBlock Text="Install"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock Grid.Row="1" x:Name="VersionsHint" Style="{StaticResource Subtle}" FontSize="13"
+                               Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <ProgressBar Grid.Row="1" x:Name="VersionsBusy" IsIndeterminate="True" Height="3"
+                                 VerticalAlignment="Top" Visibility="Collapsed"/>
+                </Grid>
+            </TabItem>
+            <TabItem x:Name="GalleryTab" Header="Gallery">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <WrapPanel x:Name="GalleryHost" Margin="0,10,0,10"/>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

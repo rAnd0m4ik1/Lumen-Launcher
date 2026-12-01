@@ -22,6 +22,7 @@ public partial class MainWindow : Window
         WindowCorners.Apply(this);
         MaximizeToWorkArea.Apply(this);
         PageHost.Content = _instances;
+        ThemeService.ApplyTo(this);
         RefreshAccount();
         Fx.Mode = BackgroundFX.ParseMode(AppServices.Settings.BackgroundFx);
         PreviewMouseMove += (_, e) => Fx.SetPointer(e.GetPosition(Fx), true);
@@ -107,6 +108,7 @@ public partial class MainWindow : Window
     public void SetPage(object page)
     {
         if (Equals(PageHost.Content, page)) return;
+        ThemeService.Step(page);
         PageHost.Content = page;
     }
 
@@ -133,6 +135,21 @@ public partial class MainWindow : Window
         NavBrowse.IsChecked = true;
         SetPage(_browse);
         _browse.Prepare(instanceFilter);
+    }
+
+    public void GoProject(BrowseView source, BrowseCard card)
+    {
+        NavBrowse.IsChecked = true;
+        var view = new ProjectView();
+        SetPage(view);
+        _ = view.Open(source, card);
+    }
+
+    public void BackToBrowse()
+    {
+        NavBrowse.IsChecked = true;
+        SetPage(_browse);
+        _browse.Prepare(null);
     }
 
     public void GoInstance(DetailView view)

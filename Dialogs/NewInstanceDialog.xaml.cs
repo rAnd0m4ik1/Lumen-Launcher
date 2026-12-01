@@ -21,6 +21,7 @@ public partial class NewInstanceDialog : Window
     {
         InitializeComponent();
         WindowCorners.Apply(this);
+        ThemeService.ApplyTo(this);
         _prefMc = preferredMc;
         _prefLoaderVer = preferredLoaderVersion;
         LoaderBox.ItemsSource = new[] { "Vanilla", "Fabric", "Quilt", "Forge", "NeoForge" };
