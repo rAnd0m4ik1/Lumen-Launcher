@@ -92,10 +92,10 @@
                         VerticalAlignment="Top" Margin="0,2,0,0" Click="Install_Click"
                         AutomationProperties.Name="Install">
                     <StackPanel Orientation="Horizontal">
-                        <Ellipse x:Name="InstallSpinner" Style="{StaticResource Spinner}"
-                                 Margin="0,0,7,0" VerticalAlignment="Center" Visibility="Collapsed">
-                            <Ellipse.RenderTransform><RotateTransform/></Ellipse.RenderTransform>
-                        </Ellipse>
+                        <Rectangle x:Name="InstallSpinner" Style="{StaticResource Spinner}"
+                                   Margin="0,0,7,0" VerticalAlignment="Center" Visibility="Collapsed">
+                            <Rectangle.RenderTransform><RotateTransform/></Rectangle.RenderTransform>
+                        </Rectangle>
                         <ctl:Icon x:Name="InstallGlyph" Style="{StaticResource BtnIcon}" Glyph="Download"/>
                         <TextBlock x:Name="InstallLabel" Text="Install"/>
                     </StackPanel>

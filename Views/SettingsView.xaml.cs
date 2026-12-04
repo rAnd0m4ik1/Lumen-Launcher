@@ -41,6 +41,8 @@ public partial class SettingsView : UserControl
         InitMemScale();
         Loaded += (_, _) => Refresh();
         WireAutoSave();
+        UpdateService.Changed += RenderUpdateState;
+        RenderUpdateState();
     }
 
     private bool _suppressAutoSave;
@@ -150,10 +152,10 @@ public partial class SettingsView : UserControl
             {
                 Width = 2,
                 Height = 9,
-                CornerRadius = new CornerRadius(1),
                 Opacity = 0.45,
             };
             dash.SetResourceReference(Border.BackgroundProperty, "TextBrush");
+            dash.SetResourceReference(Border.CornerRadiusProperty, "RadTick");
             Canvas.SetLeft(dash, x - 1);
             Canvas.SetTop(dash, (ticks.ActualHeight - 9) / 2);
             ticks.Children.Add(dash);
@@ -291,7 +293,7 @@ public partial class SettingsView : UserControl
         bd.SetBinding(Border.BackgroundProperty, new Binding(nameof(ContentControl.Background)) { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
         bd.SetBinding(Border.BorderBrushProperty, new Binding(nameof(Control.BorderBrush)) { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
         bd.SetBinding(Border.BorderThicknessProperty, new Binding(nameof(Control.BorderThickness)) { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
-        bd.SetValue(Border.CornerRadiusProperty, new CornerRadius(8));
+        bd.SetResourceReference(Border.CornerRadiusProperty, "RadRing");
         var cp = new FrameworkElementFactory(typeof(ContentPresenter));
         cp.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Stretch);
         cp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Stretch);
@@ -318,10 +320,10 @@ public partial class SettingsView : UserControl
             };
             var fill = new Border
             {
-                CornerRadius = new CornerRadius(6),
                 Background = new SolidColorBrush(color),
                 Child = check,
             };
+            fill.SetResourceReference(Border.CornerRadiusProperty, "RadSwatch");
             var ring = new Button
             {
                 Width = 28,
@@ -349,21 +351,22 @@ public partial class SettingsView : UserControl
     {
         foreach (var p in BackgroundCatalog.All)
         {
+            var chip = new Border
+            {
+                Width = 30,
+                Height = 8,
+                Margin = new Thickness(4, 0, 0, 5),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Bottom,
+            };
+            chip.SetResourceReference(Border.CornerRadiusProperty, "RadSwatchSm");
             var preview = new Border
             {
                 Height = 26,
-                CornerRadius = new CornerRadius(6),
                 BorderThickness = new Thickness(1),
-                Child = new Border
-                {
-                    Width = 30,
-                    Height = 8,
-                    CornerRadius = new CornerRadius(3),
-                    Margin = new Thickness(4, 0, 0, 5),
-                    HorizontalAlignment = HorizontalAlignment.Left,
-                    VerticalAlignment = VerticalAlignment.Bottom,
-                },
+                Child = chip,
             };
+            preview.SetResourceReference(Border.CornerRadiusProperty, "RadSwatch");
             preview.SetResourceReference(Border.BorderBrushProperty, "HairlineBrush");
             PaintPreview(preview, p, ThemeService.CurrentStyle);
 
@@ -605,7 +608,59 @@ public partial class SettingsView : UserControl
         UpdateFxChecks();
         RootDirText.Text = "Data directory: " + s.RootDir;
         RefreshJavaStatus();
+        RenderUpdateState();
         _suppressAutoSave = false;
+    }
+
+    private bool _updateChecked;
+
+    private async void CheckUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (UpdateService.Busy) return;
+        CheckUpdateBtn.IsEnabled = false;
+        CheckUpdateLabel.Text = "Checking…";
+        try
+        {
+            await UpdateService.CheckAsync();
+            _updateChecked = true;
+        }
+        catch (Exception ex)
+        {
+            App.Log("update check: " + ex);
+            CheckUpdateBtn.IsEnabled = true;
+            CheckUpdateLabel.Text = "Check for updates";
+            UpdateNote.Text = "Could not reach the update server.";
+            return;
+        }
+        RenderUpdateState();
+    }
+
+    private void RenderUpdateState()
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (UpdateService.Busy)
+            {
+                CheckUpdateBtn.IsEnabled = false;
+                CheckUpdateLabel.Text = $"Updating {Math.Round(UpdateService.Fraction * 100)}%";
+                UpdateNote.Text = "Downloading the new version…";
+                return;
+            }
+            CheckUpdateBtn.IsEnabled = true;
+            CheckUpdateLabel.Text = "Check for updates";
+            var rel = UpdateService.Available;
+            if (rel == null)
+            {
+                UpdateNote.Text = _updateChecked
+                    ? $"No newer version. Installed: {UpdateService.CurrentTag}."
+                    : $"Installed: {UpdateService.CurrentTag}. Lumen checks for updates on start.";
+                return;
+            }
+            UpdateNote.Text = UpdateService.Staged
+                ? $"Version {rel.Tag} is downloaded — restart to apply."
+                : $"Version {rel.Tag} is available, installed: {UpdateService.CurrentTag}."
+                  + (UpdateService.Blocked ? " Close the running game to update." : " Update button is in the sidebar.");
+        });
     }
 
     private void JavaBrowse_Click(object sender, RoutedEventArgs e)

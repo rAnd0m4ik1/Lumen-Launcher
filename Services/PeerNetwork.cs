@@ -210,17 +210,6 @@ public sealed class PeerNetwork : IAsyncDisposable
         _ = pipe.ConnectAsync(new IPEndPoint(IPAddress.Loopback, port));
     }
 
-    public void DropPeer(PeerInfo peer)
-    {
-        lock (_gate)
-        {
-            if (!_links.TryGetValue(peer.Endpoint, out var link)) return;
-            _links.Remove(peer.Endpoint);
-            link.Kill();
-        }
-        RebuildPeers();
-    }
-
     private Link AddLink(IPEndPoint remote, string name)
     {
         lock (_gate)

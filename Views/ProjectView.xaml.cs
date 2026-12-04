@@ -152,9 +152,8 @@ public partial class ProjectView : UserControl
 
     private void AddChip(string text, bool accent)
     {
-        Chips.Children.Add(new Border
+        var chip = new Border
         {
-            CornerRadius = new CornerRadius(6),
             Padding = new Thickness(8, 3, 8, 3),
             Margin = new Thickness(0, 0, 6, 4),
             Background = accent ? (Brush)FindResource("AccentBrush") : (Brush)FindResource("Bg2Brush"),
@@ -169,7 +168,9 @@ public partial class ProjectView : UserControl
                     ? (Brush)FindResource("AccentFgBrush")
                     : (Brush)FindResource("SubtleBrush"),
             },
-        });
+        };
+        chip.SetResourceReference(Border.CornerRadiusProperty, "RadSwatch");
+        Chips.Children.Add(chip);
     }
 
     private void BuildGallery(List<GalleryImage>? items)
@@ -185,12 +186,12 @@ public partial class ProjectView : UserControl
             {
                 Width = 264,
                 Height = 152,
-                CornerRadius = new CornerRadius(10),
                 Margin = new Thickness(0, 0, 12, 12),
                 Background = (Brush)FindResource("Bg2Brush"),
                 Cursor = System.Windows.Input.Cursors.Hand,
                 ToolTip = string.IsNullOrEmpty(g.title) ? g.description : g.title,
             };
+            tile.SetResourceReference(Border.CornerRadiusProperty, "RadShot");
             var open = string.IsNullOrEmpty(g.raw_url) ? g.url : g.raw_url;
             tile.MouseUp += (_, _) => MarkdownRender.OpenUrl(open);
             GalleryHost.Children.Add(tile);

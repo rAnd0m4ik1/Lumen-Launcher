@@ -42,13 +42,13 @@
             <ComboBox Grid.Column="1" x:Name="SourceBox" Width="140" Margin="8,0,0,0" SelectionChanged="Type_Changed">
                 <ComboBoxItem>
                     <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="8" Height="8" Fill="#FF1FDB62" VerticalAlignment="Center"/>
+                        <Border Width="8" Height="8" Background="#FF1FDB62" CornerRadius="{DynamicResource RadPill}" VerticalAlignment="Center"/>
                         <TextBlock Text="Modrinth" Margin="7,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </ComboBoxItem>
                 <ComboBoxItem>
                     <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="8" Height="8" Fill="#FFF1642E" VerticalAlignment="Center"/>
+                        <Border Width="8" Height="8" Background="#FFF1642E" CornerRadius="{DynamicResource RadPill}" VerticalAlignment="Center"/>
                         <TextBlock Text="CurseForge" Margin="7,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </ComboBoxItem>
@@ -171,10 +171,10 @@
                                                         Click="Install_Click" Tag="{Binding}"
                                                         ToolTip="{Binding ActionTip}" AutomationProperties.Name="{Binding ActionLabel}">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <Ellipse x:Name="InstallSpinner" Style="{StaticResource Spinner}"
-                                                                 Margin="0,0,7,0" VerticalAlignment="Center" Visibility="Collapsed">
-                                                            <Ellipse.RenderTransform><RotateTransform/></Ellipse.RenderTransform>
-                                                        </Ellipse>
+                                                        <Rectangle x:Name="InstallSpinner" Style="{StaticResource Spinner}"
+                                                                   Margin="0,0,7,0" VerticalAlignment="Center" Visibility="Collapsed">
+                                                            <Rectangle.RenderTransform><RotateTransform/></Rectangle.RenderTransform>
+                                                        </Rectangle>
                                                         <ctl:Icon x:Name="InstallGlyph" Style="{StaticResource BtnIcon}" Glyph="Download"/>
                                                         <TextBlock Text="{Binding ActionLabel}"/>
                                                     </StackPanel>

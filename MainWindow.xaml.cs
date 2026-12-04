@@ -99,7 +99,7 @@ public partial class MainWindow : Window
         var ms = AppServices.Settings.AccountType == "Microsoft";
         AccountName.Text = name;
         AccountType.Text = ms ? "Microsoft" : "Offline";
-        AccountDot.Fill = new System.Windows.Media.SolidColorBrush(
+        AccountDot.Background = new System.Windows.Media.SolidColorBrush(
             ms ? System.Windows.Media.Color.FromRgb(0x1F, 0xDB, 0x62)
                : System.Windows.Media.Color.FromRgb(0x8A, 0x8F, 0x9E));
         AccountInitial.Text = string.IsNullOrEmpty(name) ? "?" : name[0].ToString().ToUpperInvariant();

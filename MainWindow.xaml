@@ -71,18 +71,19 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <Grid Width="40" Height="40">
-                                <Ellipse Fill="{DynamicResource AccentBrush}">
-                                    <Ellipse.Effect>
+                                <Border Background="{DynamicResource AccentBrush}" CornerRadius="{DynamicResource RadPill}">
+                                    <Border.Effect>
                                         <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.5"
-                                                          Color="{DynamicResource AccentColor}"/>
-                                    </Ellipse.Effect>
-                                </Ellipse>
+                                                          Color="{DynamicResource GlowColor}"/>
+                                    </Border.Effect>
+                                </Border>
                                 <TextBlock x:Name="AccountInitial" Text="P" FontSize="16" FontWeight="Bold"
                                            Foreground="{DynamicResource AccentFgBrush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <Ellipse x:Name="AccountDot" Width="12" Height="12" Fill="#FF8A8F9E"
-                                         Stroke="{DynamicResource SidebarEdgeBrush}" StrokeThickness="2"
-                                         HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+                                <Border x:Name="AccountDot" Width="12" Height="12" Background="#FF8A8F9E"
+                                        CornerRadius="{DynamicResource RadPill}"
+                                        BorderBrush="{DynamicResource SidebarEdgeBrush}" BorderThickness="2"
+                                        HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
                             </Grid>
                             <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
                                 <TextBlock x:Name="AccountName" Text="Player" FontSize="13.5" FontWeight="Bold"

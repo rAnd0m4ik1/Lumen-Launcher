@@ -150,24 +150,28 @@ public static class MarkdownRender
         if (tail.Length > 0 || last == 0) blocks.Add(Inline(tail.Length > 0 ? tail : t, 13.5));
     }
 
-    private static UIElement CodeBlock(string text, double maxWidth) => new Border
+    private static UIElement CodeBlock(string text, double maxWidth)
     {
-        Background = (Brush)Application.Current.FindResource("Bg2Brush"),
-        BorderBrush = (Brush)Application.Current.FindResource("BorderBrush"),
-        BorderThickness = new Thickness(1),
-        CornerRadius = new CornerRadius(8),
-        Padding = new Thickness(12, 9, 12, 9),
-        Margin = new Thickness(0, 6, 0, 6),
-        MaxWidth = maxWidth,
-        HorizontalAlignment = HorizontalAlignment.Left,
-        Child = new TextBlock
+        var block = new Border
         {
-            Text = text.TrimEnd('\n'),
-            FontFamily = new FontFamily("Consolas"),
-            FontSize = 12.5,
-            TextWrapping = TextWrapping.Wrap,
-        },
-    };
+            Background = (Brush)Application.Current.FindResource("Bg2Brush"),
+            BorderBrush = (Brush)Application.Current.FindResource("BorderBrush"),
+            BorderThickness = new Thickness(1),
+            Padding = new Thickness(12, 9, 12, 9),
+            Margin = new Thickness(0, 6, 0, 6),
+            MaxWidth = maxWidth,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Child = new TextBlock
+            {
+                Text = text.TrimEnd('\n'),
+                FontFamily = new FontFamily("Consolas"),
+                FontSize = 12.5,
+                TextWrapping = TextWrapping.Wrap,
+            },
+        };
+        block.SetResourceReference(Border.CornerRadiusProperty, "RadRing");
+        return block;
+    }
 
     private static TextBlock Inline(string s, double size)
     {

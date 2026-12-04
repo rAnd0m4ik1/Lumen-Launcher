@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using CraftDeck.Services;
 
 namespace CraftDeck.Controls;
@@ -27,7 +28,7 @@ public sealed class BackgroundFX : FrameworkElement
     private const int MoteCount = 44;
     private const double LinkRange = 0.125;
     private const double PointerRange = 0.2;
-    private static double FrameTime => ThemeService.Pixel ? 1.0 / 12 : 1.0 / 30;
+    private const double FrameTime = 1.0 / 30;
 
     private static readonly int[] LayerCount = { 300, 130, 36 };
     private static readonly double[] LayerFall = { 11, 26, 58 };
@@ -58,6 +59,7 @@ public sealed class BackgroundFX : FrameworkElement
     public BackgroundFX()
     {
         IsHitTestVisible = false;
+        RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.NearestNeighbor);
         for (var i = 0; i < MoteCount; i++)
         {
             _motes.Add(new Mote
@@ -119,23 +121,38 @@ public sealed class BackgroundFX : FrameworkElement
             : Alpha(Mix(c, Colors.White, 0.12), 0xE0)));
         _linkPen = Frozen(new Pen(new SolidColorBrush(Alpha(c, p.Light ? (byte)0x1E : (byte)0x28)), 0.7));
 
+        var pixel = ThemeService.Pixel;
         var flake = p.Light ? Mix(c, Colors.Black, 0.8) : Mix(c, Colors.White, 0.1);
-        _snow[0] = Frozen(new SolidColorBrush(Alpha(flake, 0x4A)));
-        _snow[1] = Frozen(new SolidColorBrush(Alpha(flake, 0x82)));
-        var soft = new RadialGradientBrush(Alpha(flake, 0x9A), Alpha(flake, 0x00))
+        _snow[0] = Frozen(new SolidColorBrush(Alpha(flake, pixel ? (byte)0x9A : (byte)0x4A)));
+        _snow[1] = Frozen(new SolidColorBrush(Alpha(flake, pixel ? (byte)0xD0 : (byte)0x82)));
+        if (pixel)
         {
-            Center = new Point(0.5, 0.5),
-            GradientOrigin = new Point(0.5, 0.5),
-            RadiusX = 0.5,
-            RadiusY = 0.5,
-        };
-        soft.Freeze();
-        _snow[2] = soft;
-
+            _snow[2] = Frozen(new SolidColorBrush(Alpha(flake, 0xFF)));
+        }
+        else
+        {
+            var soft = new RadialGradientBrush(Alpha(flake, 0x9A), Alpha(flake, 0x00))
+            {
+                Center = new Point(0.5, 0.5),
+                GradientOrigin = new Point(0.5, 0.5),
+                RadiusX = 0.5,
+                RadiusY = 0.5,
+            };
+            soft.Freeze();
+            _snow[2] = soft;
+        }
         InvalidateVisual();
     }
 
     public void RefreshColors() => RebuildBrushes();
+
+    private static double Snap(double v) => ThemeService.Pixel ? Math.Round(v) : v;
+
+    private static void Dot(DrawingContext dc, Brush b, Point p, double rx, double ry)
+    {
+        if (ThemeService.Pixel) dc.DrawRectangle(b, null, new Rect(p.X - rx, p.Y - ry, rx * 2, ry * 2));
+        else dc.DrawEllipse(b, null, p, rx, ry);
+    }
 
     private static Color Mix(Color a, Color b, double t) => Color.FromRgb(
         (byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
@@ -221,11 +238,12 @@ public sealed class BackgroundFX : FrameworkElement
             _layers[l].Clear();
             for (var i = 0; i < LayerCount[l]; i++)
             {
+                var r = LayerR[l] * (0.75 + _rng.NextDouble() * 0.75);
                 _layers[l].Add(new Flake
                 {
                     X = _rng.NextDouble() * ActualWidth,
                     Y = _rng.NextDouble() * ActualHeight,
-                    R = LayerR[l] * (0.75 + _rng.NextDouble() * 0.75),
+                    R = r,
                     Fall = LayerFall[l] * (0.72 + _rng.NextDouble() * 0.7),
                     Sway = LayerSway[l] * (0.6 + _rng.NextDouble() * 0.9),
                     Swing = 0.25 + _rng.NextDouble() * 0.55,
@@ -238,11 +256,11 @@ public sealed class BackgroundFX : FrameworkElement
     private void StepSnow(double dt)
     {
         _time += dt;
-        EnsureSnow();
         var w = ActualWidth;
         var h = ActualHeight;
         if (w < 1 || h < 1) return;
         var gust = Math.Sin(_time * 0.11) * 0.62 + Math.Sin(_time * 0.037 + 2.1) * 0.38;
+        EnsureSnow();
         for (var l = 0; l < 3; l++)
         {
             var wind = LayerWind[l] * gust;
@@ -268,19 +286,21 @@ public sealed class BackgroundFX : FrameworkElement
         if (_mode == FxMode.Off || w < 1 || h < 1) return;
         if (_mode == FxMode.Snow)
         {
+            var crisp = ThemeService.Pixel;
             foreach (var f in _layers[0])
             {
-                var rx = f.R;
-                var ry = rx + f.Fall * Streak;
-                dc.DrawRectangle(_snow[0], null, new Rect(f.X - rx, f.Y - ry, rx * 2, ry * 2));
+                var rx = crisp ? Math.Max(0.5, Snap(f.R)) : f.R;
+                var ry = crisp ? Math.Max(0.5, Snap(f.R + f.Fall * Streak)) : f.R + f.Fall * Streak;
+                dc.DrawRectangle(_snow[0], null, new Rect(Snap(f.X) - rx, Snap(f.Y) - ry, rx * 2, ry * 2));
             }
             for (var l = 1; l < 3; l++)
             {
                 var brush = _snow[l];
                 foreach (var f in _layers[l])
                 {
-                    var ry = f.R + f.Fall * Streak;
-                    dc.DrawEllipse(brush, null, new Point(f.X, f.Y), f.R, ry);
+                    var rx = crisp ? Math.Max(0.5, Snap(f.R)) : f.R;
+                    var ry = crisp ? Math.Max(0.5, Snap(f.R + f.Fall * Streak)) : f.R + f.Fall * Streak;
+                    Dot(dc, brush, new Point(Snap(f.X), Snap(f.Y)), rx, ry);
                 }
             }
             return;
@@ -322,7 +342,7 @@ public sealed class BackgroundFX : FrameworkElement
             var twinkle = 0.5 + Math.Sin(_time * 1.4 + m.Phase) * 0.22 + near * 0.55;
             var r = m.R * (1 + near * 0.9);
             dc.PushOpacity(Math.Clamp(twinkle, 0.12, 1));
-            dc.DrawEllipse(_moteBrush, null, new Point(px, py), r, r);
+            Dot(dc, _moteBrush, new Point(px, py), r, r);
             dc.Pop();
         }
     }

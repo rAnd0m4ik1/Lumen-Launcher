@@ -8,6 +8,12 @@
     <CornerRadius x:Key="RadChip">0</CornerRadius>
     <CornerRadius x:Key="RadPill">0</CornerRadius>
     <CornerRadius x:Key="RadTop">0</CornerRadius>
+    <CornerRadius x:Key="RadSwatch">0</CornerRadius>
+    <CornerRadius x:Key="RadSwatchSm">0</CornerRadius>
+    <CornerRadius x:Key="RadRing">0</CornerRadius>
+    <CornerRadius x:Key="RadShot">0</CornerRadius>
+    <CornerRadius x:Key="RadTick">0</CornerRadius>
+    <sys:Double x:Key="RadSpinner">0</sys:Double>
 
     <Thickness x:Key="EdgeBase">2</Thickness>
     <Thickness x:Key="EdgeHover">3</Thickness>
@@ -17,9 +23,11 @@
 
     <FontFamily x:Key="UiFont">pack://application:,,,/Assets/Fonts/PixelifySans.ttf#Pixelify Sans</FontFamily>
 
-    <Style x:Key="Spinner" TargetType="Ellipse">
+    <Style x:Key="Spinner" TargetType="Rectangle">
         <Setter Property="Width" Value="12"/>
         <Setter Property="Height" Value="12"/>
+        <Setter Property="RadiusX" Value="{DynamicResource RadSpinner}"/>
+        <Setter Property="RadiusY" Value="{DynamicResource RadSpinner}"/>
         <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
         <Setter Property="StrokeThickness" Value="2"/>
         <Setter Property="StrokeDashArray" Value="9 7.4"/>

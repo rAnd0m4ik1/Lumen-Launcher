@@ -25,14 +25,10 @@ public static class UpdateService
     public static bool Busy { get; private set; }
     public static bool Staged { get; private set; }
     public static double Fraction { get; private set; }
-    public static string Note { get; private set; } = "";
 
     public static string CacheDir => Path.Combine(Path.GetTempPath(), "LumenUpdate");
     public static string StagedDir => Path.Combine(CacheDir, "staged");
     public static string HelperDir => Path.Combine(CacheDir, "helper");
-    public static string PrevDir => Path.Combine(AppContext.BaseDirectory, "_prev");
-    public static string PendingFile => Path.Combine(CacheDir, "pending.txt");
-    public static string OkFile => Path.Combine(CacheDir, "applied.ok");
 
     public static bool Blocked => RunningGames.AnyRunning;
 
@@ -124,7 +120,6 @@ public static class UpdateService
         Available = rel != null && (!skipped || report) ? rel : null;
         Staged = false;
         Fraction = 0;
-        Note = rel == null ? "Up to date" : "";
         Raise();
         return rel;
     }
@@ -136,7 +131,7 @@ public static class UpdateService
         var url = installer ? rel.InstallerUrl : rel.ZipUrl;
         if (url == null) throw new IOException("The release has no matching download.");
 
-        Busy = true; Fraction = 0; Note = "Downloading…"; Raise();
+        Busy = true; Fraction = 0; Raise();
         try
         {
             Directory.CreateDirectory(CacheDir);
@@ -146,7 +141,6 @@ public static class UpdateService
             if (!installer) Extract(target);
             StageHelper();
             Staged = true;
-            Note = "Ready";
         }
         finally { Busy = false; Raise(); }
     }
@@ -189,7 +183,7 @@ public static class UpdateService
             throw new IOException($"size mismatch, got {new FileInfo(tmp).Length} of {size} bytes");
         if (!string.IsNullOrEmpty(sha256))
         {
-            Note = "Verifying…"; Raise();
+            Raise();
             using var sha = SHA256.Create();
             await using (var fs = File.OpenRead(tmp))
             {

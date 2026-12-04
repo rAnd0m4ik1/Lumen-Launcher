@@ -60,6 +60,12 @@
     <CornerRadius x:Key="RadChip">7</CornerRadius>
     <CornerRadius x:Key="RadPill">99</CornerRadius>
     <CornerRadius x:Key="RadTop">13,13,0,0</CornerRadius>
+    <CornerRadius x:Key="RadSwatch">6</CornerRadius>
+    <CornerRadius x:Key="RadSwatchSm">3</CornerRadius>
+    <CornerRadius x:Key="RadRing">8</CornerRadius>
+    <CornerRadius x:Key="RadShot">10</CornerRadius>
+    <CornerRadius x:Key="RadTick">1</CornerRadius>
+    <sys:Double x:Key="RadSpinner">6</sys:Double>
 
     <Thickness x:Key="EdgeBase">1</Thickness>
     <Thickness x:Key="EdgeHover">1.6</Thickness>
@@ -1204,9 +1210,11 @@
         </Style.Triggers>
     </Style>
 
-    <Style x:Key="Spinner" TargetType="Ellipse">
+    <Style x:Key="Spinner" TargetType="Rectangle">
         <Setter Property="Width" Value="12"/>
         <Setter Property="Height" Value="12"/>
+        <Setter Property="RadiusX" Value="{DynamicResource RadSpinner}"/>
+        <Setter Property="RadiusY" Value="{DynamicResource RadSpinner}"/>
         <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
         <Setter Property="StrokeThickness" Value="2"/>
         <Setter Property="StrokeDashArray" Value="9 7.4"/>

@@ -36,7 +36,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <Grid Width="44" Height="44">
-                                    <Ellipse Fill="{Binding AvatarBrush}"/>
+                                    <Border Background="{Binding AvatarBrush}" CornerRadius="{DynamicResource RadPill}"/>
                                     <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="Bold"
                                                Foreground="{DynamicResource AccentFgBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>

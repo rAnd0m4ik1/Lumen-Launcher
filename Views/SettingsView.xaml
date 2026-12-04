@@ -138,6 +138,32 @@
                     </StackPanel>
                 </Border>
 
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Border Style="{StaticResource CardIcon}"><ctl:Icon Style="{StaticResource Icon}" Glyph="Download"/></Border>
+                            <TextBlock Text="Updates" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="UpdateNote" Style="{StaticResource Subtle}" TextWrapping="Wrap"
+                                       VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <Button Grid.Column="1" x:Name="CheckUpdateBtn" Style="{StaticResource Outlined}"
+                                    VerticalAlignment="Center" Click="CheckUpdate_Click"
+                                    AutomationProperties.Name="Check for updates">
+                                <StackPanel Orientation="Horizontal">
+                                    <ctl:Icon Style="{StaticResource BtnIcon}" Glyph="Download"/>
+                                    <TextBlock x:Name="CheckUpdateLabel" Text="Check for updates" Margin="7,0,0,0"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
             </StackPanel>
         </ScrollViewer>
     </Grid>
