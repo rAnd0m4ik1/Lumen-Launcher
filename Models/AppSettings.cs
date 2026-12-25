@@ -29,6 +29,8 @@ public class AppSettings
     public string FxColor { get; set; } = Services.FxColorCatalog.Default;
     public DateTime LastUpdateCheck { get; set; }
     public string? SkipUpdateTag { get; set; }
+    public string? ElyByClientId { get; set; }
+    public string? ElyByClientSecret { get; set; }
 
     public string InstancesDir => Path.Combine(RootDir, "instances");
     public string SharedDir => Path.Combine(RootDir, "shared");

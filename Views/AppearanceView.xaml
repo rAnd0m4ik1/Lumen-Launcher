@@ -1,0 +1,167 @@
+<UserControl x:Class="CraftDeck.Views.AppearanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:CraftDeck.Controls"
+             KeyDown="AccentKeyDown">
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="Appearance" Style="{StaticResource H1}"/>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,16,0,0">
+            <StackPanel MaxWidth="640" HorizontalAlignment="Left">
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Border Style="{StaticResource CardIcon}"><ctl:Icon Style="{StaticResource Icon}" Glyph="Contrast"/></Border>
+                            <TextBlock Text="Theme" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Color mode" Style="{StaticResource Subtle}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+                            <RadioButton x:Name="ThemeDark" Style="{StaticResource SegButton}" Content="Dark"
+                                         GroupName="theme" Margin="0,0,8,0" Checked="ThemeMode_Checked"/>
+                            <RadioButton x:Name="ThemeLight" Style="{StaticResource SegButton}" Content="Light"
+                                         GroupName="theme" Checked="ThemeMode_Checked"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Interface" Style="{StaticResource Subtle}" Margin="0,16,0,0"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+                            <RadioButton x:Name="UiSmooth" Style="{StaticResource SegButton}" Content="Smooth"
+                                         GroupName="uistyle" Margin="0,0,8,0" Checked="UiStyle_Checked"/>
+                            <RadioButton x:Name="UiPixel" Style="{StaticResource SegButton}" Content="Pixel"
+                                         GroupName="uistyle" Checked="UiStyle_Checked"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Accent color" Style="{StaticResource Subtle}" Margin="0,16,0,0"/>
+                        <StackPanel x:Name="AccentRow" Orientation="Horizontal" Margin="0,9,0,0" VerticalAlignment="Center">
+                            <Button x:Name="AccentPrev" Style="{StaticResource Outlined}" Width="28" Height="28" Padding="0"
+                                    ToolTip="Previous color" AutomationProperties.Name="Previous accent color">
+                                <ctl:Icon Glyph="ChevronLeft" Size="12" Weight="2.2"/>
+                            </Button>
+                            <Border Width="132" Height="28" ClipToBounds="True" VerticalAlignment="Center">
+                                <Canvas x:Name="AccentStrip" Width="132" Height="28">
+                                    <Border x:Name="AccentPrevFar" Width="16" Height="16" Canvas.Left="4" Canvas.Top="6"
+                                            CornerRadius="{DynamicResource RadSwatch}" Background="#FF7F0A67"/>
+                                    <Border x:Name="AccentPrevNear" Width="22" Height="22" Canvas.Left="24" Canvas.Top="3"
+                                            CornerRadius="{DynamicResource RadSwatch}" Background="#FF7F0A31"/>
+                                    <Border x:Name="AccentPreview" Width="28" Height="28" Canvas.Left="52" Canvas.Top="0"
+                                            CornerRadius="{DynamicResource RadSwatch}" Background="#FF0A7DD6" ToolTip="#FF0A7DD6"
+                                            AutomationProperties.Name="Selected accent color"/>
+                                    <Border x:Name="AccentNextNear" Width="22" Height="22" Canvas.Left="86" Canvas.Top="3"
+                                            CornerRadius="{DynamicResource RadSwatch}" Background="#FFF98776"/>
+                                    <Border x:Name="AccentNextFar" Width="16" Height="16" Canvas.Left="112" Canvas.Top="6"
+                                            CornerRadius="{DynamicResource RadSwatch}" Background="#FFF9C476"/>
+                                </Canvas>
+                            </Border>
+                            <Button x:Name="AccentNext" Style="{StaticResource Outlined}" Width="28" Height="28" Padding="0"
+                                    ToolTip="Next color" AutomationProperties.Name="Next accent color">
+                                <ctl:Icon Glyph="ChevronRight" Size="12" Weight="2.2"/>
+                            </Button>
+                            <Button x:Name="AccentPaletteBtn" Style="{StaticResource Outlined}" Width="28" Height="28" Padding="0"
+                                    Margin="8,0,0,0" ToolTip="All colors"
+                                    AutomationProperties.Name="Open accent color palette">
+                                <ctl:Icon Glyph="Tiles" Size="13" Weight="1.9"/>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Border Style="{StaticResource CardIcon}"><ctl:Icon Style="{StaticResource Icon}" Glyph="Layers"/></Border>
+                            <TextBlock Text="Background" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Animated background" Style="{StaticResource Subtle}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+                            <RadioButton x:Name="FxOff" Style="{StaticResource SegButton}" Content="Off"
+                                         GroupName="fx" Margin="0,0,8,0" Checked="FxMode_Checked"/>
+                            <RadioButton x:Name="FxTriangles" Style="{StaticResource SegButton}" Content="Constellations"
+                                         GroupName="fx" Margin="0,0,8,0" Checked="FxMode_Checked"/>
+                            <RadioButton x:Name="FxStars" Style="{StaticResource SegButton}" Content="Constellations 2"
+                                         GroupName="fx" Margin="0,0,8,0" Checked="FxMode_Checked"/>
+                            <RadioButton x:Name="FxSnow" Style="{StaticResource SegButton}" Content="Snow"
+                                         GroupName="fx" Margin="0,0,8,0" Checked="FxMode_Checked"/>
+                            <RadioButton x:Name="FxBubbles" Style="{StaticResource SegButton}" Content="Bubbles"
+                                         GroupName="fx" Checked="FxMode_Checked"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Effect color" Style="{StaticResource Subtle}" Margin="0,14,0,0"/>
+                        <StackPanel x:Name="FxRow" Orientation="Horizontal" Margin="0,9,0,0" VerticalAlignment="Center">
+                            <Button x:Name="FxPrev" Style="{StaticResource Outlined}" Width="28" Height="28" Padding="0"
+                                    ToolTip="Previous effect color" AutomationProperties.Name="Previous effect color">
+                                <ctl:Icon Glyph="ChevronLeft" Size="12" Weight="2.2"/>
+                            </Button>
+                            <Border Width="132" Height="28" ClipToBounds="True" VerticalAlignment="Center">
+                                <Canvas x:Name="FxStrip" Width="132" Height="28">
+                                    <Border x:Name="FxPrevFar" Width="16" Height="16" Canvas.Left="4" Canvas.Top="6"
+                                            CornerRadius="{DynamicResource RadSwatch}" Background="#FFFF6A13"/>
+                                    <Border x:Name="FxPrevNear" Width="22" Height="22" Canvas.Left="24" Canvas.Top="3"
+                                            CornerRadius="{DynamicResource RadSwatch}" Background="#FFFFB020"/>
+                                    <Border x:Name="FxPreview" Width="28" Height="28" Canvas.Left="52" Canvas.Top="0"
+                                            CornerRadius="{DynamicResource RadSwatch}" Background="#FFFFFFFF" ToolTip="#FFFFFFFF"
+                                            AutomationProperties.Name="Selected effect color"/>
+                                    <Border x:Name="FxNextNear" Width="22" Height="22" Canvas.Left="86" Canvas.Top="3"
+                                            CornerRadius="{DynamicResource RadSwatch}" Background="#FF1FDB62"/>
+                                    <Border x:Name="FxNextFar" Width="16" Height="16" Canvas.Left="112" Canvas.Top="6"
+                                            CornerRadius="{DynamicResource RadSwatch}" Background="#FFB6E31F"/>
+                                </Canvas>
+                            </Border>
+                            <Button x:Name="FxNext" Style="{StaticResource Outlined}" Width="28" Height="28" Padding="0"
+                                    ToolTip="Next effect color" AutomationProperties.Name="Next effect color">
+                                <ctl:Icon Glyph="ChevronRight" Size="12" Weight="2.2"/>
+                            </Button>
+                            <Button x:Name="FxPaletteBtn" Style="{StaticResource Outlined}" Width="28" Height="28" Padding="0"
+                                    Margin="8,0,0,0" ToolTip="All effect colors"
+                                    AutomationProperties.Name="Open effect color palette">
+                                <ctl:Icon Glyph="Tiles" Size="13" Weight="1.9"/>
+                            </Button>
+                        </StackPanel>
+
+                        <TextBlock Text="Background preset" Style="{StaticResource Subtle}" Margin="0,16,0,0"/>
+                        <WrapPanel x:Name="BackgroundPalette" Margin="0,9,0,0" MaxWidth="420" HorizontalAlignment="Left"/>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <RadioButton x:Name="BgStatic" Style="{StaticResource SegButton}" Content="Static colors"
+                                         GroupName="bgstyle" Margin="0,0,8,0" Checked="BgStyle_Checked"/>
+                            <RadioButton x:Name="BgGradient" Style="{StaticResource SegButton}" Content="Gradient"
+                                         GroupName="bgstyle" Checked="BgStyle_Checked"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <Popup x:Name="AccentPopup" Grid.RowSpan="2" PlacementTarget="{Binding ElementName=AccentRow}" Placement="Bottom"
+               VerticalOffset="8" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12" KeyDown="AccentKeyDown">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="Accent color" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="AccentPopupHex" Style="{StaticResource Subtle}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    </StackPanel>
+                    <WrapPanel x:Name="AccentPalette" Width="416" HorizontalAlignment="Left"/>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <Popup x:Name="FxPopup" Grid.RowSpan="2" PlacementTarget="{Binding ElementName=FxRow}" Placement="Bottom"
+               VerticalOffset="8" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12" KeyDown="FxKeyDown">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="Effect color" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="FxPopupHex" Style="{StaticResource Subtle}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    </StackPanel>
+                    <WrapPanel x:Name="FxPalette" Width="128" HorizontalAlignment="Left"/>
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

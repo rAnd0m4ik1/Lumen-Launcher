@@ -19,11 +19,15 @@ public static class AccountService
         return a;
     }
 
-    public static Account AddMicrosoft(AuthResult r)
+    public static Account AddMicrosoft(AuthResult r) => AddOnline("Microsoft", r);
+
+    public static Account AddElyBy(AuthResult r) => AddOnline("ElyBy", r);
+
+    private static Account AddOnline(string type, AuthResult r)
     {
         var a = new Account
         {
-            Type = "Microsoft",
+            Type = type,
             Username = r.Username,
             UUID = r.UUID,
             AccessToken = r.AccessToken,
@@ -69,21 +73,22 @@ public static class AccountService
         else S.Save();
     }
 
-    public static async Task RefreshAllMicrosoftAsync()
+    public static async Task RefreshAllOnlineAsync()
     {
-        foreach (var a in S.Accounts.Where(a => a.IsMicrosoft && a.RefreshToken != null).ToList())
+        foreach (var a in S.Accounts.Where(a => a.IsOnline && a.RefreshToken != null).ToList())
         {
-            try { await RefreshMicrosoftAsync(a); }
+            try { await RefreshAsync(a); }
             catch (Exception ex) { App.Log($"token refresh {a.Username}: {ex.Message}"); }
         }
     }
 
-    public static async Task RefreshMicrosoftAsync(Account a)
+    public static async Task RefreshAsync(Account a)
     {
-        if (!a.IsMicrosoft) throw new Exception("Not a Microsoft account");
+        if (!a.IsOnline) throw new Exception("Not an online account");
         var refreshToken = a.RefreshToken
             ?? throw new Exception("No refresh token stored — sign in again");
-        var r = await MicrosoftAuth.RefreshAsync(refreshToken);
+        var r = a.IsElyBy ? await ElyByAuth.RefreshAsync(refreshToken)
+                          : await MicrosoftAuth.RefreshAsync(refreshToken);
         a.AccessToken = r.AccessToken;
         a.UUID = r.UUID;
         a.Username = r.Username;

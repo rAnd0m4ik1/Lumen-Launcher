@@ -1,4 +1,4 @@
-<UserControl x:Class="CraftDeck.Views.ProjectView"
+﻿<UserControl x:Class="CraftDeck.Views.ProjectView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ctl="clr-namespace:CraftDeck.Controls">
@@ -59,7 +59,7 @@
                         <TextBlock x:Name="Letter" FontSize="30" FontWeight="Bold"
                                    Foreground="{DynamicResource AccentBrush}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        <Image x:Name="IconImage" Width="70" Height="70" Visibility="Collapsed"
+                        <Image x:Name="IconImage" Width="70" Height="70" ctl:RoundedClip.Radius="{DynamicResource IconRad}" Visibility="Collapsed"
                                RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Grid>
                 </Border>

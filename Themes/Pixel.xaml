@@ -1,4 +1,4 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
@@ -14,6 +14,8 @@
     <CornerRadius x:Key="RadShot">0</CornerRadius>
     <CornerRadius x:Key="RadTick">0</CornerRadius>
     <sys:Double x:Key="RadSpinner">0</sys:Double>
+    <sys:Double x:Key="IconRad">0</sys:Double>
+    <sys:Double x:Key="IconRadSm">0</sys:Double>
 
     <Thickness x:Key="EdgeBase">2</Thickness>
     <Thickness x:Key="EdgeHover">3</Thickness>

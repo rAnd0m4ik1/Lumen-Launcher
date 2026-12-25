@@ -10,15 +10,12 @@ namespace CraftDeck.Views;
 
 public record AccountCard(Account A)
 {
+    public Account Account => A;
     public string Id => A.Id;
     public string Name => A.Username;
-    public string Initial => A.Username.Length > 0 ? char.ToUpperInvariant(A.Username[0]).ToString() : "?";
-    public string TypeBadge => A.IsMicrosoft ? "Microsoft" : "offline";
+    public string TypeBadge => A.IsMicrosoft ? "Microsoft" : A.IsElyBy ? "ely.by" : "offline";
     public bool IsActive { get; init; }
     public Visibility ActiveBadge => IsActive ? Visibility.Visible : Visibility.Collapsed;
-    public Brush AvatarBrush => IsActive
-        ? (Brush)Application.Current.Resources["AccentBrush"]
-        : (Brush)Application.Current.Resources["CardHoverBrush"];
 }
 
 public partial class AccountsView : UserControl
@@ -52,7 +49,8 @@ public partial class AccountsView : UserControl
     private void Popup_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Escape) return;
-        AddPopup.IsOpen = false;
+        if (_signIn != null) CancelSignIn();
+        else AddPopup.IsOpen = false;
         e.Handled = true;
     }
 
@@ -117,55 +115,117 @@ public partial class AccountsView : UserControl
         }
     }
 
-    private string? _msCode;
+    private string? _code;
+    private CancellationTokenSource? _signIn;
 
-    private async void AddMicrosoft_Click(object sender, RoutedEventArgs e)
+    private async void AddMicrosoft_Click(object sender, RoutedEventArgs e) => await SignInAsync("Microsoft",
+        (ui, onCode, ct) => MicrosoftAuth.LoginInBrowserAsync(ui, onCode, ct), AccountService.AddMicrosoft);
+
+    private async void AddElyBy_Click(object sender, RoutedEventArgs e) => await SignInAsync("Ely.by",
+        (ui, onCode, ct) => ElyByAuth.LoginInBrowserAsync(ui, onCode, ct), AccountService.AddElyBy);
+
+    private async Task SignInAsync(string label,
+        Func<IProgress<string>?, Action<string>?, CancellationToken, Task<AuthResult>> login,
+        Func<AuthResult, Account> add)
     {
-        MsTile.IsEnabled = false;
-        CopyCodeText.Text = "Copy code";
-        AddPopup.StaysOpen = true;
+        if (_signIn != null) return;
         var main = MainWindow.Main!;
-        main.SetProgress("Microsoft browser sign-in…");
+        using var cts = new CancellationTokenSource();
+        _signIn = cts;
+        _code = null;
+        CodeText.Text = "";
+        CopyCodeText.Text = "Copy code";
+        CopyCodeBtn.Visibility = Visibility.Collapsed;
+        OfflineRow.Visibility = Visibility.Collapsed;
+        CancelSignInBtn.IsEnabled = true;
+        CodeRow.Visibility = Visibility.Visible;
+        AddPopup.StaysOpen = true;
+        SetTilesEnabled(false);
+        main.SetProgress(label + " browser sign-in…");
         Hint("Opening the browser — the sign-in code will show here.");
         try
         {
-            var res = await MicrosoftAuth.LoginInBrowserAsync(
-                new Progress<string>(t => { main.SetProgress(t); Hint(t); }),
-                c =>
-                {
-                    _msCode = c;
-                    MsCodeText.Text = c;
-                    MsCodeRow.Visibility = Visibility.Visible;
-                });
-            var acc = AccountService.AddMicrosoft(res);
-            AccountService.SetActive(acc.Id);
+            var progress = new Progress<string>(t =>
+            {
+                if (cts.IsCancellationRequested) return;
+                main.SetProgress(t);
+                Hint(t);
+            });
+            Action<string> onCode = code =>
+            {
+                if (!cts.IsCancellationRequested) ShowCode(code);
+            };
+            var res = await login(progress, onCode, cts.Token);
+            cts.Token.ThrowIfCancellationRequested();
+            AccountService.SetActive(add(res).Id);
             Hint("");
             AddPopup.IsOpen = false;
         }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            Hint("Sign-in cancelled.");
+        }
+        catch (Exception) when (cts.IsCancellationRequested)
+        {
+            Hint("Sign-in cancelled.");
+        }
         catch (Exception ex)
         {
-            Hint("Microsoft login failed — " + ex.Message);
+            Hint(label + " login failed — " + ex.Message);
         }
         finally
         {
-            MsTile.IsEnabled = true;
-            MsCodeRow.Visibility = Visibility.Collapsed;
-            AddPopup.StaysOpen = false;
-            main.SetIdle();
-            Refresh();
+            if (ReferenceEquals(_signIn, cts))
+            {
+                _signIn = null;
+                _code = null;
+                CodeText.Text = "";
+                CopyCodeText.Text = "Copy code";
+                CopyCodeBtn.Visibility = Visibility.Collapsed;
+                CodeRow.Visibility = Visibility.Collapsed;
+                AddPopup.StaysOpen = false;
+                SetTilesEnabled(true);
+                main.SetIdle();
+                Refresh();
+            }
         }
+    }
+
+    private void SetTilesEnabled(bool enabled)
+    {
+        MsTile.IsEnabled = enabled;
+        OfflineTile.IsEnabled = enabled;
+        ElyTile.IsEnabled = enabled;
+    }
+
+    private void CancelSignIn_Click(object sender, RoutedEventArgs e) => CancelSignIn();
+
+    private void CancelSignIn()
+    {
+        if (_signIn == null) return;
+        CancelSignInBtn.IsEnabled = false;
+        Hint("Cancelling sign-in…");
+        _signIn.Cancel();
+    }
+
+    private void ShowCode(string code)
+    {
+        _code = code;
+        CodeText.Text = code;
+        CopyCodeBtn.Visibility = Visibility.Visible;
+        CodeRow.Visibility = Visibility.Visible;
     }
 
     private void CopyCode_Click(object sender, RoutedEventArgs e)
     {
-        if (_msCode == null) return;
+        if (_code == null) return;
         try
         {
-            Clipboard.SetText(_msCode);
+            Clipboard.SetText(_code);
         }
         catch
         {
-            Hint("Couldn't reach the clipboard — type the code " + _msCode + " yourself.");
+            Hint("Couldn't reach the clipboard — type the code " + _code + " yourself.");
             return;
         }
         CopyCodeText.Text = "Copied";

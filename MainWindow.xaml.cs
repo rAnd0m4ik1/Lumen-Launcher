@@ -13,6 +13,7 @@ public partial class MainWindow : Window
     private readonly BrowseView _browse = new();
     private readonly AccountsView _accounts = new();
     private readonly SettingsView _settings = new();
+    private readonly AppearanceView _appearance = new();
 
     public MainWindow()
     {
@@ -96,13 +97,10 @@ public partial class MainWindow : Window
     public void RefreshAccount()
     {
         var name = AppServices.Settings.Username;
-        var ms = AppServices.Settings.AccountType == "Microsoft";
+        var type = AppServices.Settings.AccountType;
         AccountName.Text = name;
-        AccountType.Text = ms ? "Microsoft" : "Offline";
-        AccountDot.Background = new System.Windows.Media.SolidColorBrush(
-            ms ? System.Windows.Media.Color.FromRgb(0x1F, 0xDB, 0x62)
-               : System.Windows.Media.Color.FromRgb(0x8A, 0x8F, 0x9E));
-        AccountInitial.Text = string.IsNullOrEmpty(name) ? "?" : name[0].ToString().ToUpperInvariant();
+        AccountType.Text = type == "Microsoft" ? "Microsoft" : type == "ElyBy" ? "ely.by" : "Offline";
+        AccountHead.Account = AccountService.Active();
     }
 
     public void SetPage(object page)
@@ -174,6 +172,13 @@ public partial class MainWindow : Window
         _accounts.Refresh();
     }
 
+    public void GoAppearance()
+    {
+        NavAppearance.IsChecked = true;
+        SetPage(_appearance);
+        _appearance.Refresh();
+    }
+
     private void Nav_Checked(object sender, RoutedEventArgs e)
     {
         if (PageHost == null) return;
@@ -181,6 +186,7 @@ public partial class MainWindow : Window
         else if (sender == NavBrowse) { SetPage(_browse); _browse.Prepare(null); }
         else if (sender == NavAccounts) GoAccounts();
         else if (sender == NavSettings) { SetPage(_settings); _settings.Refresh(); }
+        else if (sender == NavAppearance) GoAppearance();
     }
 
     private void Account_Click(object sender, RoutedEventArgs e)

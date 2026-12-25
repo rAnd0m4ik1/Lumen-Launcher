@@ -34,6 +34,8 @@ public static class ContentMatch
     public static List<string> SameAs(string? title, string? slug, List<Entry> installed)
     {
         var card = new List<HashSet<string>> { Words(title), Words(slug?.Replace('-', ' ')), Slug(slug) };
+        var bare = Bracketless(title);
+        if (bare != title) card.Add(Words(bare));
         card.RemoveAll(c => c.Count == 0);
         if (card.Count == 0) return new();
         return installed.Where(i => card.Any(c => Fits(c, i.Words) || Fits(i.Words, c)))
@@ -48,6 +50,13 @@ public static class ContentMatch
             if (string.Equals(Path.GetFullPath(old), full, StringComparison.OrdinalIgnoreCase)) continue;
             try { File.Delete(old); } catch { }
         }
+    }
+
+    private static string Bracketless(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return "";
+        var bare = System.Text.RegularExpressions.Regex.Replace(text, @"[\[(][^\])]*[\])]", " ").Trim();
+        return bare.Length == 0 ? text : bare;
     }
 
     private static HashSet<string> Slug(string? slug)

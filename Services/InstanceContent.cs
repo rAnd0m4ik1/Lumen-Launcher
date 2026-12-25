@@ -145,7 +145,7 @@ public static class InstanceContent
 
     private static (string Name, string? Version, string? Mc) FabricJson(string text)
     {
-        using var doc = JsonDocument.Parse(text);
+        using var doc = Json.Document(text);
         var root = doc.RootElement;
         string? mc = null;
         if (root.TryGetProperty("depends", out var depends) && depends.ValueKind == JsonValueKind.Object)
@@ -155,14 +155,14 @@ public static class InstanceContent
 
     private static (string Name, string? Version, string? Mc) QuiltJson(string text)
     {
-        using var doc = JsonDocument.Parse(text);
+        using var doc = Json.Document(text);
         var meta = doc.RootElement.TryGetProperty("metadata", out var m) ? m : doc.RootElement;
         return (Str(meta, "name", "id") ?? "", Str(meta, "version"), null);
     }
 
     private static (string Name, string? Version, string? Mc) McModInfo(string text)
     {
-        using var doc = JsonDocument.Parse(text);
+        using var doc = Json.Document(text);
         var root = doc.RootElement.ValueKind == JsonValueKind.Array && doc.RootElement.GetArrayLength() > 0
             ? doc.RootElement[0] : doc.RootElement;
         return (Str(root, "name", "modid") ?? "", Str(root, "version"), VersionIn(Str(root, "mcversion")));
@@ -246,7 +246,7 @@ public static class InstanceContent
                 var meta = ReadEntry(zip, "pack.mcmeta");
                 if (meta != null)
                 {
-                    using var doc = JsonDocument.Parse(meta);
+                    using var doc = Json.Document(meta);
                     var pack = doc.RootElement.TryGetProperty("pack", out var p) ? p : doc.RootElement;
                     return (DescOf(pack), zip.Entries.Any(e => e.FullName.Equals("pack.png", StringComparison.OrdinalIgnoreCase)) ? "pack.png" : null);
                 }
@@ -258,7 +258,7 @@ public static class InstanceContent
         if (!File.Exists(json)) return ("", null);
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(json));
+            using var doc = Json.Document(File.ReadAllText(json));
             var pack = doc.RootElement.TryGetProperty("pack", out var p) ? p : doc.RootElement;
             return (DescOf(pack), File.Exists(Path.Combine(file, "pack.png")) ? "pack.png" : null);
         }
@@ -280,7 +280,7 @@ public static class InstanceContent
         {
             try
             {
-                using var doc = JsonDocument.Parse(desc);
+                using var doc = Json.Document(desc);
                 if (doc.RootElement.TryGetProperty("text", out var t) && t.ValueKind == JsonValueKind.String)
                     return t.GetString() ?? "";
             }
@@ -298,7 +298,7 @@ public static class InstanceContent
             using var zip = ZipFile.OpenRead(file);
             var meta = ReadEntry(zip, "fabric.mod.json") ?? ReadEntry(zip, "quilt.mod.json");
             if (meta == null) return null;
-            using var doc = JsonDocument.Parse(meta);
+            using var doc = Json.Document(meta);
             var root = doc.RootElement.TryGetProperty("metadata", out var m) ? m : doc.RootElement;
             if (!root.TryGetProperty("icon", out var icon)) return null;
             if (icon.ValueKind == JsonValueKind.String) return icon.GetString();

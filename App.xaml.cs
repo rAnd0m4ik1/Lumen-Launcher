@@ -23,7 +23,7 @@ public partial class App : Application
             var w = new MainWindow();
             w.Show();
             Updater.MarkApplied();
-            _ = AccountService.RefreshAllMicrosoftAsync();
+            _ = AccountService.RefreshAllOnlineAsync();
             _ = UpdateService.AutoCheckAsync();
         }
         catch (Exception ex)

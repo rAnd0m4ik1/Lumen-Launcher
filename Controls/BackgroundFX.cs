@@ -11,9 +11,11 @@ public enum FxMode
     Off,
     Triangles,
     Snow,
+    Bubbles,
+    Stars,
 }
 
-public sealed class BackgroundFX : FrameworkElement
+public sealed partial class BackgroundFX : FrameworkElement
 {
     private sealed class Mote
     {
@@ -94,6 +96,8 @@ public sealed class BackgroundFX : FrameworkElement
     public static FxMode ParseMode(string? id) => id?.ToLowerInvariant() switch
     {
         "off" => FxMode.Off,
+        "bubbles" => FxMode.Bubbles,
+        "stars" or "constellations2" or "stars2" => FxMode.Stars,
         "snow" or "magnet" or "liquid" or "sparks" => FxMode.Snow,
         _ => FxMode.Triangles,
     };
@@ -141,6 +145,8 @@ public sealed class BackgroundFX : FrameworkElement
             soft.Freeze();
             _snow[2] = soft;
         }
+        BuildBubbleBrushes();
+        BuildStarBrushes();
         InvalidateVisual();
     }
 
@@ -197,6 +203,8 @@ public sealed class BackgroundFX : FrameworkElement
         var step = Math.Min(0.05, _acc);
         _acc = 0;
         if (_mode == FxMode.Snow) StepSnow(step);
+        else if (_mode == FxMode.Bubbles) StepBubbles(step);
+        else if (_mode == FxMode.Stars) StepStars(step);
         else Step(step);
         InvalidateVisual();
     }
@@ -284,6 +292,16 @@ public sealed class BackgroundFX : FrameworkElement
         var w = ActualWidth;
         var h = ActualHeight;
         if (_mode == FxMode.Off || w < 1 || h < 1) return;
+        if (_mode == FxMode.Bubbles)
+        {
+            DrawBubbles(dc, w, h);
+            return;
+        }
+        if (_mode == FxMode.Stars)
+        {
+            DrawStars(dc, w, h);
+            return;
+        }
         if (_mode == FxMode.Snow)
         {
             var crisp = ThemeService.Pixel;

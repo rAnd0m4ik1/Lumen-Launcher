@@ -17,56 +17,6 @@
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <Border Style="{StaticResource CardIcon}"><ctl:Icon Style="{StaticResource Icon}" Glyph="Contrast"/></Border>
-                            <TextBlock Text="Appearance" Style="{StaticResource H2}" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <TextBlock Text="Theme" Style="{StaticResource Subtle}"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
-                            <RadioButton x:Name="ThemeDark" Style="{StaticResource SegButton}" Content="Dark"
-                                         GroupName="theme" Margin="0,0,8,0" Checked="ThemeMode_Checked"/>
-                            <RadioButton x:Name="ThemeLight" Style="{StaticResource SegButton}" Content="Light"
-                                         GroupName="theme" Checked="ThemeMode_Checked"/>
-                        </StackPanel>
-
-                        <TextBlock Text="Interface" Style="{StaticResource Subtle}" Margin="0,16,0,0"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
-                            <RadioButton x:Name="UiSmooth" Style="{StaticResource SegButton}" Content="Smooth"
-                                         GroupName="uistyle" Margin="0,0,8,0" Checked="UiStyle_Checked"/>
-                            <RadioButton x:Name="UiPixel" Style="{StaticResource SegButton}" Content="Pixel"
-                                         GroupName="uistyle" Checked="UiStyle_Checked"/>
-                        </StackPanel>
-
-                        <TextBlock Text="Animated background" Style="{StaticResource Subtle}" Margin="0,16,0,0"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
-                            <RadioButton x:Name="FxOff" Style="{StaticResource SegButton}" Content="Off"
-                                         GroupName="fx" Margin="0,0,8,0" Checked="FxMode_Checked"/>
-                            <RadioButton x:Name="FxTriangles" Style="{StaticResource SegButton}" Content="Triangles"
-                                         GroupName="fx" Margin="0,0,8,0" Checked="FxMode_Checked"/>
-                            <RadioButton x:Name="FxSnow" Style="{StaticResource SegButton}" Content="Snow"
-                                         GroupName="fx" Checked="FxMode_Checked"/>
-                        </StackPanel>
-
-                        <TextBlock Text="Effect color" Style="{StaticResource Subtle}" Margin="0,14,0,0"/>
-                        <WrapPanel x:Name="FxPalette" Margin="0,10,0,0" MaxWidth="300" HorizontalAlignment="Left"/>
-
-                        <TextBlock Text="Background preset" Style="{StaticResource Subtle}" Margin="0,16,0,0"/>
-                        <WrapPanel x:Name="BackgroundPalette" Margin="0,9,0,0" MaxWidth="420" HorizontalAlignment="Left"/>
-
-                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                            <RadioButton x:Name="BgStatic" Style="{StaticResource SegButton}" Content="Static colors"
-                                         GroupName="bgstyle" Margin="0,0,8,0" Checked="BgStyle_Checked"/>
-                            <RadioButton x:Name="BgGradient" Style="{StaticResource SegButton}" Content="Gradient"
-                                         GroupName="bgstyle" Checked="BgStyle_Checked"/>
-                        </StackPanel>
-
-                        <TextBlock Text="Accent color" Style="{StaticResource Subtle}" Margin="0,16,0,0"/>
-                        <WrapPanel x:Name="AccentPalette" Margin="0,10,0,0" MaxWidth="300" HorizontalAlignment="Left"/>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                             <Border Style="{StaticResource CardIcon}"><ctl:Icon Style="{StaticResource Icon}" Glyph="Cup"/></Border>
                             <TextBlock Text="Java" Style="{StaticResource H2}" VerticalAlignment="Center"/>
                         </StackPanel>
@@ -135,6 +85,23 @@
                         </StackPanel>
                         <TextBlock x:Name="RootDirText" Style="{StaticResource Subtle}" Margin="0,0,0,8"/>
                         <CheckBox x:Name="CloseOnLaunch" Content="Close launcher when the game starts" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Border Style="{StaticResource CardIcon}"><ctl:Icon Style="{StaticResource Icon}" Glyph="Compass"/></Border>
+                            <TextBlock Text="Ely.by" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="Application ID (optional)" Style="{StaticResource Subtle}"/>
+                        <TextBox x:Name="ElyIdBox" Margin="0,4,0,0" Tag="Leave empty to use the built-in client"
+                                 ToolTip="Your own app ID from account.ely.by/dev/applications/new — empty means the built-in one"/>
+                        <TextBlock Text="Client secret (optional)" Style="{StaticResource Subtle}" Margin="0,10,0,0"/>
+                        <TextBox x:Name="ElySecretBox" Margin="0,4,0,0"
+                                 ToolTip="Only if ely.by issued a secret for your app"/>
+                        <TextBlock Style="{StaticResource Subtle}" FontSize="11.5" Margin="0,9,0,0" TextWrapping="Wrap"
+                                   Text="Sign-in opens the browser with a one-time code, so the launcher never sees the password. Nothing to fill in to start; an ID of your own app is only needed if ely.by stops accepting the built-in client."/>
                     </StackPanel>
                 </Border>
 

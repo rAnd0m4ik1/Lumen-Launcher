@@ -116,7 +116,7 @@
                                                        Visibility="{Binding LetterVis}"
                                                        Foreground="{DynamicResource AccentBrush}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            <Image Source="{Binding Icon}" Width="52" Height="52"
+                                            <Image Source="{Binding Icon}" Width="52" Height="52" ctl:RoundedClip.Radius="{DynamicResource IconRad}"
                                                    Visibility="{Binding IconVis}"
                                                    RenderOptions.BitmapScalingMode="HighQuality"/>
                                         </Grid>

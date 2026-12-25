@@ -73,7 +73,7 @@ public class LaunchService
     }
 
     public LaunchPlan BuildPlan(Instance inst, VersionDetails details, string? javaOverride = null,
-        string? joinAddress = null)
+        string? joinAddress = null, string? authlibJar = null)
     {
         var features = new Dictionary<string, bool>
         {
@@ -116,9 +116,9 @@ public class LaunchService
         foreach (var jar in nativeJars)
             if (File.Exists(jar)) ExtractZip(jar, inst.NativesDir);
 
-        var token = _settings.AccountType == "Microsoft" ? _settings.AccessToken ?? "0" : "0";
-        var uuid = _settings.AccountType == "Microsoft" && _settings.UUID != null
-            ? _settings.UUID : OfflineUuid(_settings.Username);
+        var online = _settings.AccountType is "Microsoft" or "ElyBy";
+        var token = online ? _settings.AccessToken ?? "0" : "0";
+        var uuid = online && _settings.UUID != null ? _settings.UUID : OfflineUuid(_settings.Username);
 
         var subs = new Dictionary<string, string>
         {
@@ -228,6 +228,11 @@ public class LaunchService
         if (!hasUsername)
         {
             game.AddRange(new[] { "--username", _settings.Username, "--uuid", uuid.Replace("-", "") });
+        }
+        if (authlibJar != null)
+        {
+            jvm.Insert(0, "-Dauthlibinjector.side=client");
+            jvm.Insert(0, $"-javaagent:{authlibJar}={AuthlibInjector.AuthServer}");
         }
         if (!string.IsNullOrEmpty(_settings.JVMArguments))
             jvm.AddRange(SplitArgs(_settings.JVMArguments));

@@ -32,7 +32,15 @@ public static class PlayFlow
                 App.Log($"Java: {ex.Message}");
             }
 
-            var plan = AppServices.Launch.BuildPlan(inst, details, java, joinAddress);
+            string? authlib = null;
+            if (AppServices.Settings.AccountType == "ElyBy")
+            {
+                await AuthlibInjector.EnsureAsync(new Progress<string>(s => main.SetProgress(s)),
+                    CancellationToken.None);
+                authlib = AuthlibInjector.JarPath;
+            }
+
+            var plan = AppServices.Launch.BuildPlan(inst, details, java, joinAddress, authlib);
             var proc = await AppServices.Launch.LaunchAsync(inst, plan, log);
             RunningGames.Track(inst, proc, log);
 

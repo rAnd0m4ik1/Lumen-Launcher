@@ -35,12 +35,13 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Grid Width="44" Height="44">
-                                    <Border Background="{Binding AvatarBrush}" CornerRadius="{DynamicResource RadPill}"/>
-                                    <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="Bold"
-                                               Foreground="{DynamicResource AccentFgBrush}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Grid>
+                                <Border Width="44" Height="44" CornerRadius="{DynamicResource RadTile}" VerticalAlignment="Center"
+                                        Background="{DynamicResource TileGradBrush}"
+                                        BorderBrush="{DynamicResource HairlineDarkBrush}" BorderThickness="{DynamicResource EdgeBase}">
+                                    <ctl:SkinHead Width="32" Height="32" Account="{Binding Account}"
+                                                  ctl:RoundedClip.Radius="{DynamicResource IconRadSm}"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
                                 <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold"/>
@@ -73,40 +74,58 @@
                PopupAnimation="Fade">
             <Border Style="{StaticResource Card}" Width="330" Margin="0,0,12,12" KeyDown="Popup_KeyDown">
                 <StackPanel>
-                    <UniformGrid Columns="2">
-                        <Button x:Name="MsTile" Style="{StaticResource Tile}" Margin="0,0,8,0"
-                                Click="AddMicrosoft_Click" AutomationProperties.Name="Add Microsoft account">
-                            <StackPanel Orientation="Horizontal">
-                                <Border Style="{StaticResource CardIcon}">
-                                    <ctl:Icon Style="{StaticResource Icon}" Glyph="Tiles"/>
-                                </Border>
-                                <TextBlock Text="Microsoft" FontSize="13.5" FontWeight="SemiBold"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource Tile}" Click="OfflineTile_Click"
-                                AutomationProperties.Name="Add offline account">
-                            <StackPanel Orientation="Horizontal">
-                                <Border Style="{StaticResource CardIcon}">
-                                    <ctl:Icon Style="{StaticResource Icon}" Glyph="User"/>
-                                </Border>
-                                <TextBlock Text="Offline" FontSize="13.5" FontWeight="SemiBold"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                    </UniformGrid>
-                    <Grid x:Name="MsCodeRow" Visibility="Collapsed" Margin="0,10,0,0">
+                    <Button x:Name="MsTile" Style="{StaticResource Tile}" Margin="0,0,0,8"
+                            Click="AddMicrosoft_Click" AutomationProperties.Name="Add Microsoft account">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource CardIcon}">
+                                <ctl:Icon Style="{StaticResource Icon}" Glyph="Tiles"/>
+                            </Border>
+                            <TextBlock Text="Microsoft" FontSize="13.5" FontWeight="SemiBold"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="OfflineTile" Style="{StaticResource Tile}" Margin="0,0,0,8" Click="OfflineTile_Click"
+                            AutomationProperties.Name="Add offline account">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource CardIcon}">
+                                <ctl:Icon Style="{StaticResource Icon}" Glyph="User"/>
+                            </Border>
+                            <TextBlock Text="Offline" FontSize="13.5" FontWeight="SemiBold"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="ElyTile" Style="{StaticResource Tile}"
+                            Click="AddElyBy_Click" AutomationProperties.Name="Add ely.by account">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource CardIcon}">
+                                <ctl:Icon Style="{StaticResource Icon}" Glyph="Compass"/>
+                            </Border>
+                            <TextBlock Text="Ely.by" FontSize="13.5" FontWeight="SemiBold"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Grid x:Name="CodeRow" Visibility="Collapsed" Margin="0,10,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="MsCodeText" VerticalAlignment="Center" FontFamily="Consolas"
+                        <TextBlock x:Name="CodeText" VerticalAlignment="Center" FontFamily="Consolas"
                                    FontSize="16" FontWeight="SemiBold"/>
                         <Button Grid.Column="1" x:Name="CopyCodeBtn" Style="{StaticResource Outlined}"
-                                Click="CopyCode_Click" AutomationProperties.Name="Copy sign-in code">
+                                Visibility="Collapsed" Click="CopyCode_Click"
+                                AutomationProperties.Name="Copy sign-in code">
                             <StackPanel Orientation="Horizontal">
                                 <ctl:Icon Style="{StaticResource BtnIcon}" Glyph="Copy"/>
                                 <TextBlock x:Name="CopyCodeText" Text="Copy code"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2" x:Name="CancelSignInBtn" Style="{StaticResource Outlined}"
+                                Margin="6,0,0,0" Click="CancelSignIn_Click"
+                                ToolTip="Cancel sign-in" AutomationProperties.Name="Cancel sign-in">
+                            <StackPanel Orientation="Horizontal">
+                                <ctl:Icon Style="{StaticResource BtnIcon}" Glyph="Close"/>
+                                <TextBlock Text="Cancel"/>
                             </StackPanel>
                         </Button>
                     </Grid>

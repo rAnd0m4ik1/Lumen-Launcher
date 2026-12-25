@@ -70,21 +70,13 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <Grid Width="40" Height="40">
-                                <Border Background="{DynamicResource AccentBrush}" CornerRadius="{DynamicResource RadPill}">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.5"
-                                                          Color="{DynamicResource GlowColor}"/>
-                                    </Border.Effect>
-                                </Border>
-                                <TextBlock x:Name="AccountInitial" Text="P" FontSize="16" FontWeight="Bold"
-                                           Foreground="{DynamicResource AccentFgBrush}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <Border x:Name="AccountDot" Width="12" Height="12" Background="#FF8A8F9E"
-                                        CornerRadius="{DynamicResource RadPill}"
-                                        BorderBrush="{DynamicResource SidebarEdgeBrush}" BorderThickness="2"
-                                        HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
-                            </Grid>
+                            <Border Width="40" Height="40" CornerRadius="{DynamicResource RadTile}" VerticalAlignment="Center"
+                                    Background="{DynamicResource TileGradBrush}"
+                                    BorderBrush="{DynamicResource HairlineDarkBrush}" BorderThickness="{DynamicResource EdgeBase}">
+                                <ctl:SkinHead x:Name="AccountHead" Width="32" Height="32"
+                                              ctl:RoundedClip.Radius="{DynamicResource IconRadSm}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
                             <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
                                 <TextBlock x:Name="AccountName" Text="Player" FontSize="13.5" FontWeight="Bold"
                                            TextTrimming="CharacterEllipsis"/>
@@ -139,6 +131,8 @@
                         <RadioButton x:Name="NavAccounts" Style="{StaticResource NavButton}" Tag="User" Content="Accounts"
                                      GroupName="nav" Checked="Nav_Checked"/>
                         <RadioButton x:Name="NavSettings" Style="{StaticResource NavButton}" Tag="Sliders" Content="Settings"
+                                     GroupName="nav" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavAppearance" Style="{StaticResource NavButton}" Tag="Contrast" Content="Appearance"
                                      GroupName="nav" Checked="Nav_Checked"/>
                         <Button x:Name="NavUpdate" Style="{StaticResource NavAction}" Tag="Download" Visibility="Collapsed"
                                 Click="Update_Click" AutomationProperties.Name="Update Lumen">

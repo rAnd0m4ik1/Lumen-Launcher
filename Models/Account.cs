@@ -10,4 +10,6 @@ public class Account
     public string? RefreshToken { get; set; }
 
     public bool IsMicrosoft => Type == "Microsoft";
+    public bool IsElyBy => Type == "ElyBy";
+    public bool IsOnline => IsMicrosoft || IsElyBy;
 }

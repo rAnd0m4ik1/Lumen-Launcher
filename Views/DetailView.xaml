@@ -1,4 +1,4 @@
-<UserControl x:Class="CraftDeck.Views.DetailView"
+﻿<UserControl x:Class="CraftDeck.Views.DetailView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ctl="clr-namespace:CraftDeck.Controls">
@@ -39,7 +39,7 @@
                                        Visibility="{Binding LetterVis}"
                                        Foreground="{DynamicResource AccentBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            <Image Source="{Binding Icon}" Width="52" Height="52" Visibility="{Binding IconVis}"
+                            <Image Source="{Binding Icon}" Width="52" Height="52" ctl:RoundedClip.Radius="{DynamicResource IconRad}" Visibility="{Binding IconVis}"
                                    RenderOptions.BitmapScalingMode="HighQuality"/>
                         </Grid>
                     </Border>
@@ -98,7 +98,7 @@
                               Stretch="Uniform" Opacity="0.5" Fill="{DynamicResource TextBrush}"
                               HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                         <TextBlock x:Name="IconGlyph" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        <Image x:Name="IconImage" Width="40" Height="40" Visibility="Collapsed"
+                        <Image x:Name="IconImage" Width="40" Height="40" ctl:RoundedClip.Radius="{DynamicResource IconRadSm}" Visibility="Collapsed"
                                RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Grid>
                 </Border>

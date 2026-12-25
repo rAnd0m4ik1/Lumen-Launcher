@@ -90,7 +90,7 @@
                                                     <TextBlock Text="{Binding Glyph}" FontSize="40"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                Visibility="{Binding GlyphVis}"/>
-                                                    <Image Source="{Binding IconImage}" Width="72" Height="72"
+                                                    <Image Source="{Binding IconImage}" Width="72" Height="72" ctl:RoundedClip.Radius="{DynamicResource IconRad}"
                                                            Visibility="{Binding IconVis}"
                                                            RenderOptions.BitmapScalingMode="HighQuality"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>

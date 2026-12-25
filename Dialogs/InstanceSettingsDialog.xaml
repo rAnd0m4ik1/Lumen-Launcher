@@ -57,7 +57,7 @@
                                   Stretch="Uniform" Opacity="0.5" Fill="{DynamicResource TextBrush}"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                             <TextBlock x:Name="PreviewGlyph" FontSize="30" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            <Image x:Name="PreviewImage" Width="58" Height="58" Visibility="Collapsed"
+                            <Image x:Name="PreviewImage" Width="58" Height="58" ctl:RoundedClip.Radius="{DynamicResource IconRad}" Visibility="Collapsed"
                                    RenderOptions.BitmapScalingMode="HighQuality"/>
                         </Grid>
                     </Border>
