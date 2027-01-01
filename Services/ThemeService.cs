@@ -24,6 +24,14 @@ public static class ThemeService
 
     public static bool Pixel { get; private set; }
 
+    public static bool TranslucentCards { get; private set; } = true;
+
+    public static void ApplyTranslucency(bool on)
+    {
+        TranslucentCards = on;
+        ApplyPalette(Current);
+    }
+
     public static void ApplyTheme(string? mode, string? presetId, string? styleId, string? accentHex)
     {
         var light = string.Equals(mode, "light", StringComparison.OrdinalIgnoreCase);
@@ -218,16 +226,27 @@ public static class ThemeService
         res["SidebarGradBrush"] = Grad(0, 0, 0, 1, new[] { p.SidebarTop, p.SidebarBottom });
         res["TitleGradBrush"] = Grad(0, 0, 1, 0, new[] { p.BgMid, p.BgTop });
         res["CardBrush"] = Grad(0, 0, 1, 1, new[] { p.CardTop, p.CardBottom });
-        res["TileGradBrush"] = Grad(0, 0, 1, 1, new[] { p.CardHover, p.CardBottom });
+        var cardAlpha = TranslucentCards ? (p.Light ? 0.84 : 0.72) : 1.0;
+        var hoverAlpha = TranslucentCards ? (p.Light ? 0.92 : 0.84) : 1.0;
+        var tileAlpha = TranslucentCards ? (p.Light ? 0.86 : 0.76) : 1.0;
+        res["GlassCardBrush"] = Grad(0, 0, 1, 1, new[] { p.CardTop, p.CardBottom }, cardAlpha);
+        res["GlassCardHoverBrush"] = new SolidColorBrush(Fade(C(p.CardHover), hoverAlpha));
+        res["TileGradBrush"] = Grad(0, 0, 1, 1, new[] { p.CardHover, p.CardBottom }, tileAlpha);
+        res["CardEdgeBrush"] = new SolidColorBrush(TranslucentCards
+            ? (p.Light ? Color.FromArgb(0x2A, 0x00, 0x00, 0x00) : Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF))
+            : C(p.HairlineSoft));
         ThemeChanged?.Invoke();
     }
 
-    private static Brush Grad(double x1, double y1, double x2, double y2, string[] hexes)
+    private static Color Fade(Color c, double alpha) =>
+        Color.FromArgb((byte)Math.Round(c.A * Math.Clamp(alpha, 0, 1)), c.R, c.G, c.B);
+
+    private static Brush Grad(double x1, double y1, double x2, double y2, string[] hexes, double alpha = 1)
     {
-        if (Pixel) return new SolidColorBrush(C(hexes[hexes.Length / 2]));
+        if (Pixel) return new SolidColorBrush(Fade(C(hexes[hexes.Length / 2]), alpha));
         var b = new LinearGradientBrush { StartPoint = new Point(x1, y1), EndPoint = new Point(x2, y2) };
         for (var i = 0; i < hexes.Length; i++)
-            b.GradientStops.Add(new GradientStop(C(hexes[i]), hexes.Length == 1 ? 0 : (double)i / (hexes.Length - 1)));
+            b.GradientStops.Add(new GradientStop(Fade(C(hexes[i]), alpha), hexes.Length == 1 ? 0 : (double)i / (hexes.Length - 1)));
         return b;
     }
 

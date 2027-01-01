@@ -91,26 +91,24 @@
                 <Border Style="{StaticResource Card}" Margin="0,12,0,0">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <Border Style="{StaticResource CardIcon}"><ctl:Icon Style="{StaticResource Icon}" Glyph="Compass"/></Border>
-                            <TextBlock Text="Ely.by" Style="{StaticResource H2}" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <TextBlock Text="Application ID (optional)" Style="{StaticResource Subtle}"/>
-                        <TextBox x:Name="ElyIdBox" Margin="0,4,0,0" Tag="Leave empty to use the built-in client"
-                                 ToolTip="Your own app ID from account.ely.by/dev/applications/new — empty means the built-in one"/>
-                        <TextBlock Text="Client secret (optional)" Style="{StaticResource Subtle}" Margin="0,10,0,0"/>
-                        <TextBox x:Name="ElySecretBox" Margin="0,4,0,0"
-                                 ToolTip="Only if ely.by issued a secret for your app"/>
-                        <TextBlock Style="{StaticResource Subtle}" FontSize="11.5" Margin="0,9,0,0" TextWrapping="Wrap"
-                                   Text="Sign-in opens the browser with a one-time code, so the launcher never sees the password. Nothing to fill in to start; an ID of your own app is only needed if ely.by stops accepting the built-in client."/>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource Card}" Margin="0,12,0,0">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                             <Border Style="{StaticResource CardIcon}"><ctl:Icon Style="{StaticResource Icon}" Glyph="Download"/></Border>
                             <TextBlock Text="Updates" Style="{StaticResource H2}" VerticalAlignment="Center"/>
                         </StackPanel>
+                        <Border Background="{DynamicResource HairlineDarkBrush}" CornerRadius="{DynamicResource RadChip}" Padding="11,9" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="Install updates automatically" FontSize="13" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Download and install a new version right when the launcher starts" Style="{StaticResource Subtle}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" x:Name="AutoUpdateSwitch" Style="{StaticResource Switch}" VerticalAlignment="Center"
+                                          AutomationProperties.Name="Install updates automatically"
+                                          Checked="AutoUpdate_Changed" Unchecked="AutoUpdate_Changed"/>
+                            </Grid>
+                        </Border>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>

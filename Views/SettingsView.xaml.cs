@@ -26,7 +26,7 @@ public partial class SettingsView : UserControl
 
     private void WireAutoSave()
     {
-        foreach (var tb in new[] { JvmBox, GameBox, ElyIdBox, ElySecretBox })
+        foreach (var tb in new[] { JvmBox, GameBox })
             tb.TextChanged += (_, _) => ApplyLive();
         JavaBox.TextChanged += (_, _) => { ApplyLive(); RefreshJavaStatus(); };
         MaxMemBox.TextChanged += (_, _) => MemBox_Changed();
@@ -36,6 +36,12 @@ public partial class SettingsView : UserControl
         _memBoxTimer.Tick += MemBox_Tick;
         CloseOnLaunch.Checked += (_, _) => ApplyLive();
         CloseOnLaunch.Unchecked += (_, _) => ApplyLive();
+    }
+
+    private void AutoUpdate_Changed(object sender, RoutedEventArgs e)
+    {
+        ApplyLive();
+        RenderUpdateState();
     }
 
     private void ApplyLive()
@@ -48,8 +54,7 @@ public partial class SettingsView : UserControl
         s.JVMArguments = JvmBox.Text;
         s.GameArguments = GameBox.Text;
         s.CloseOnLaunch = CloseOnLaunch.IsChecked == true;
-        s.ElyByClientId = string.IsNullOrWhiteSpace(ElyIdBox.Text) ? null : ElyIdBox.Text.Trim();
-        s.ElyByClientSecret = string.IsNullOrWhiteSpace(ElySecretBox.Text) ? null : ElySecretBox.Text.Trim();
+        s.AutoUpdate = AutoUpdateSwitch.IsChecked == true;
         s.Save();
     }
 
@@ -283,8 +288,7 @@ public partial class SettingsView : UserControl
         JvmBox.Text = s.JVMArguments;
         GameBox.Text = s.GameArguments;
         CloseOnLaunch.IsChecked = s.CloseOnLaunch;
-        ElyIdBox.Text = s.ElyByClientId ?? "";
-        ElySecretBox.Text = s.ElyByClientSecret ?? "";
+        AutoUpdateSwitch.IsChecked = s.AutoUpdate;
         RootDirText.Text = "Data directory: " + s.RootDir;
         RefreshJavaStatus();
         RenderUpdateState();
@@ -332,7 +336,9 @@ public partial class SettingsView : UserControl
             {
                 UpdateNote.Text = _updateChecked
                     ? $"No newer version. Installed: {UpdateService.CurrentTag}."
-                    : $"Installed: {UpdateService.CurrentTag}. Lumen checks for updates on start.";
+                    : AppServices.Settings.AutoUpdate
+                        ? $"Installed: {UpdateService.CurrentTag}. New versions install automatically on start."
+                        : $"Installed: {UpdateService.CurrentTag}. Lumen checks for updates on start.";
                 return;
             }
             UpdateNote.Text = UpdateService.Staged

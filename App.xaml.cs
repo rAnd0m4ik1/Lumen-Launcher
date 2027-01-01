@@ -20,16 +20,35 @@ public partial class App : Application
             var settings = AppServices.Settings;
             ThemeService.ApplyUiStyle(settings.UiStyle);
             ThemeService.ApplyTheme(settings.ThemeMode, settings.BackgroundPreset, settings.BackgroundStyle, settings.AccentColor);
+            ThemeService.ApplyTranslucency(settings.TranslucentCards);
             var w = new MainWindow();
             w.Show();
             Updater.MarkApplied();
             _ = AccountService.RefreshAllOnlineAsync();
-            _ = UpdateService.AutoCheckAsync();
+            _ = StartupUpdateAsync(w);
         }
         catch (Exception ex)
         {
             Log("startup FAILED: " + ex);
             MessageBox.Show("Startup failed: " + ex.Message, "Lumen");
+        }
+    }
+
+    private static async Task StartupUpdateAsync(MainWindow w)
+    {
+        try
+        {
+            if (AppServices.Settings.AutoUpdate)
+            {
+                if (await UpdateService.AutoUpdateAsync())
+                    await w.Dispatcher.InvokeAsync(w.Close);
+                return;
+            }
+            await UpdateService.AutoCheckAsync();
+        }
+        catch (Exception ex)
+        {
+            Log("update on start: " + ex);
         }
     }
 

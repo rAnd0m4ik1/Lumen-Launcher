@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -124,26 +125,44 @@ public class BrowseCard : INotifyPropertyChanged
         return card;
     }
 
-    private static readonly Dictionary<string, Task<byte[]?>> IconCache = new();
+    private static readonly ConcurrentDictionary<string, Task<byte[]?>> IconCache = new(StringComparer.Ordinal);
 
     public static Task<byte[]?> IconBytesAsync(string? url)
     {
-        if (string.IsNullOrEmpty(url)) return Task.FromResult<byte[]?>(null);
+        if (string.IsNullOrWhiteSpace(url)) return Task.FromResult<byte[]?>(null);
+        url = url.Trim();
         if (IconCache.TryGetValue(url, out var cached)) return cached;
         var task = Task.Run(async () =>
         {
             try
             {
-                var bytes = await Http.Client.GetByteArrayAsync(url);
-                using var data = SKData.CreateCopy(bytes);
-                using var img = SKImage.FromEncodedData(data);
-                using var png = img?.Encode(SKEncodedImageFormat.Png, 100);
-                return png?.ToArray();
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+                var bytes = await Http.Client.GetByteArrayAsync(url, timeout.Token);
+                try
+                {
+                    using var data = SKData.CreateCopy(bytes);
+                    using var img = SKImage.FromEncodedData(data);
+                    using var png = img?.Encode(SKEncodedImageFormat.Png, 100);
+                    if (png != null) return png.ToArray();
+                }
+                catch { }
+                return bytes;
             }
             catch { return null; }
         });
-        IconCache[url] = task;
-        return task;
+        if (IconCache.TryAdd(url, task))
+        {
+            _ = task.ContinueWith(t =>
+            {
+                if (!t.IsCompletedSuccessfully || t.Result == null)
+                {
+                    if (IconCache.TryGetValue(url, out var cur) && ReferenceEquals(cur, t))
+                        IconCache.TryRemove(url, out _);
+                }
+            }, TaskScheduler.Default);
+            return task;
+        }
+        return IconCache.TryGetValue(url, out var winner) ? winner : task;
     }
 
     private static void LoadIconAsync(BrowseCard card)
@@ -154,7 +173,10 @@ public class BrowseCard : INotifyPropertyChanged
             byte[]? bytes = null;
             try { bytes = task.IsCompletedSuccessfully ? task.Result : null; } catch { }
             if (bytes == null) return;
-            Application.Current.Dispatcher.Invoke(() => card.Icon = Decode(bytes));
+            Application.Current?.Dispatcher.Invoke(() =>
+            {
+                try { card.Icon = Decode(bytes); } catch { }
+            });
         }, TaskScheduler.Default);
     }
 
@@ -439,6 +461,28 @@ public partial class BrowseView : UserControl
         SyncPicks();
         _ = LoadVersionListAsync();
         if (Results.ItemsSource == null) SearchFresh();
+        else _ = RefreshInstalledAsync();
+    }
+
+    private async Task RefreshInstalledAsync()
+    {
+        if (Results.ItemsSource is not IEnumerable<BrowseCard> shown) return;
+        var cards = shown.ToList();
+        var inst = Target;
+        var type = CurrentType;
+        var key = StateKey();
+        if (inst == null || type == ContentType.Modpack)
+        {
+            try { foreach (var c in cards) c.Installed = false; } catch { }
+            return;
+        }
+        try
+        {
+            var sets = await Task.Run(() => ContentMatch.ScanDir(ModrinthService.DirFor(inst, type)));
+            if (key != StateKey()) return;
+            foreach (var c in cards) c.Installed = ContentMatch.Any(c.Title, c.Slug, sets);
+        }
+        catch { }
     }
 
     internal ContentType CurrentType => Types[Math.Max(0, TypeBox.SelectedIndex)];
@@ -454,7 +498,7 @@ public partial class BrowseView : UserControl
     private bool OnCurseForge => SourceBox.SelectedIndex == 1;
     private string StateKey() =>
         $"{(TargetInstance.SelectedItem as Instance)?.Config.Id}|{(int)CurrentType}|{SourceBox.SelectedIndex}" +
-        $"|{VerPick.SelectedItem}|{LoaderPick.SelectedItem}|{_page}";
+        $"|{VerPick.SelectedItem}|{LoaderPick.SelectedItem}|{_page}|{SearchBox.Text.Trim()}";
 
     private void Type_Changed(object sender, SelectionChangedEventArgs e)
     {
@@ -625,6 +669,7 @@ public partial class BrowseView : UserControl
                 await ModrinthService.InstallAsync(inst, card.Hit!, mc, loader, type, card.Pinned?.Id);
             card.Installed = true;
             MainWindow.Main!.SetIdle();
+            _ = RefreshInstalledAsync();
         }
         catch (Exception ex)
         {

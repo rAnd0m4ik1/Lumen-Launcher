@@ -52,7 +52,7 @@ public partial class InstancesView : UserControl
             glyph ?? "",
             img,
             i.Config.Loader == LoaderKind.Vanilla ? "vanilla" : i.Config.Loader.ToString().ToLower(),
-            $"Minecraft {i.Config.MCVersion}" + (i.Config.Loader != LoaderKind.Vanilla ? $" · {i.Config.Loader} {i.Config.LoaderVersion}" : ""),
+            $"Minecraft {i.Config.MCVersion}" + (i.Config.Loader != LoaderKind.Vanilla ? $" · {i.Config.Loader}" : ""),
             i.Config.LastPlayed == default ? "Never played" :
                 "Played " + i.Config.LastPlayed.ToString("yyyy-MM-dd HH:mm") +
                 (i.Config.PlaytimeSeconds > 60 ? $" · {(int)(i.Config.PlaytimeSeconds / 3600)}h played" : ""))
@@ -119,7 +119,7 @@ public partial class InstancesView : UserControl
         for (DependencyObject? o = d; o != null; o = VisualTreeHelper.GetParent(o))
             if (o is System.Windows.Controls.Primitives.ButtonBase) return;
         var dc = FindCard(d);
-        if (dc != null) MainWindow.Main!.GoInstance(new DetailView(dc.Inst));
+        if (dc != null) MainWindow.Main?.GoInstance(new DetailView(dc.Inst));
     }
 
     internal static InstanceCard? FindCard(DependencyObject d)
@@ -139,46 +139,46 @@ public partial class InstancesView : UserControl
         _ = PlayFlow.PlayAsync(inst, this);
     }
 
+    private static Instance? InstOf(object sender) =>
+        sender is FrameworkElement fe ? fe.Tag as Instance ?? (fe.DataContext as InstanceCard)?.Inst : null;
+
     private void AddContent_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: Instance inst })
-            MainWindow.Main!.GoBrowse(inst.Config.Id);
+        if (InstOf(sender) is { } inst)
+            MainWindow.Main?.GoBrowse(inst.Config.Id);
     }
 
-    private Instance? _popupInstance;
-
-    private void More_Click(object sender, RoutedEventArgs e)
+    private void OpenFolder_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { Tag: Instance inst }) return;
-        _popupInstance = inst;
-        MorePopup.PlacementTarget = sender as UIElement;
-        MorePopup.IsOpen = true;
+        if (InstOf(sender) is { } i) Process.Start("explorer.exe", i.GameDir);
     }
 
-    private void OpenFolder_Click(object sender, RoutedEventArgs e) => WithInst(i => Process.Start("explorer.exe", i.GameDir));
-    private void OpenMods_Click(object sender, RoutedEventArgs e) => WithInst(i => Process.Start("explorer.exe", i.ModsDir));
-    private void Settings_Click(object sender, RoutedEventArgs e) => WithInst(i =>
+    private void OpenMods_Click(object sender, RoutedEventArgs e)
     {
+        if (InstOf(sender) is { } i) Process.Start("explorer.exe", i.ModsDir);
+    }
+
+    private void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        if (InstOf(sender) is not { } i) return;
         if (new InstanceSettingsDialog(i) { Owner = Window.GetWindow(this) }.ShowDialog() != true) return;
         AppServices.Instances.Save(i);
         Refresh();
-    });
-    private void Duplicate_Click(object sender, RoutedEventArgs e) => WithInst(i =>
+    }
+
+    private void Duplicate_Click(object sender, RoutedEventArgs e)
     {
+        if (InstOf(sender) is not { } i) return;
         AppServices.Instances.Duplicate(i);
         Refresh();
-    });
-    private void Delete_Click(object sender, RoutedEventArgs e) => WithInst(i =>
+    }
+
+    private void Delete_Click(object sender, RoutedEventArgs e)
     {
+        if (InstOf(sender) is not { } i) return;
         if (!ConfirmDialog.Ask(Window.GetWindow(this), "Delete modpack",
                 $"Delete “{i.Config.Name}” with all its files?", $"Modpack folder: {i.Dir}", "Delete")) return;
         AppServices.Instances.Delete(i);
         Refresh();
-    });
-
-    private void WithInst(Action<Instance> a)
-    {
-        MorePopup.IsOpen = false;
-        if (_popupInstance != null) a(_popupInstance);
     }
 }

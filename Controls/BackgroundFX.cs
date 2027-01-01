@@ -12,7 +12,6 @@ public enum FxMode
     Triangles,
     Snow,
     Bubbles,
-    Stars,
 }
 
 public sealed partial class BackgroundFX : FrameworkElement
@@ -97,7 +96,6 @@ public sealed partial class BackgroundFX : FrameworkElement
     {
         "off" => FxMode.Off,
         "bubbles" => FxMode.Bubbles,
-        "stars" or "constellations2" or "stars2" => FxMode.Stars,
         "snow" or "magnet" or "liquid" or "sparks" => FxMode.Snow,
         _ => FxMode.Triangles,
     };
@@ -146,7 +144,6 @@ public sealed partial class BackgroundFX : FrameworkElement
             _snow[2] = soft;
         }
         BuildBubbleBrushes();
-        BuildStarBrushes();
         InvalidateVisual();
     }
 
@@ -204,7 +201,6 @@ public sealed partial class BackgroundFX : FrameworkElement
         _acc = 0;
         if (_mode == FxMode.Snow) StepSnow(step);
         else if (_mode == FxMode.Bubbles) StepBubbles(step);
-        else if (_mode == FxMode.Stars) StepStars(step);
         else Step(step);
         InvalidateVisual();
     }
@@ -295,11 +291,6 @@ public sealed partial class BackgroundFX : FrameworkElement
         if (_mode == FxMode.Bubbles)
         {
             DrawBubbles(dc, w, h);
-            return;
-        }
-        if (_mode == FxMode.Stars)
-        {
-            DrawStars(dc, w, h);
             return;
         }
         if (_mode == FxMode.Snow)

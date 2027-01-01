@@ -67,6 +67,14 @@
                                 <ctl:Icon Glyph="Tiles" Size="13" Weight="1.9"/>
                             </Button>
                         </StackPanel>
+
+                        <TextBlock Text="Translucency" Style="{StaticResource Subtle}" Margin="0,16,0,0"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+                            <RadioButton x:Name="TranslucentOff" Style="{StaticResource SegButton}" Content="Off"
+                                         GroupName="translucency" Margin="0,0,8,0" Checked="Translucent_Checked"/>
+                            <RadioButton x:Name="TranslucentOn" Style="{StaticResource SegButton}" Content="On"
+                                         GroupName="translucency" Checked="Translucent_Checked"/>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
 
@@ -81,9 +89,7 @@
                         <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
                             <RadioButton x:Name="FxOff" Style="{StaticResource SegButton}" Content="Off"
                                          GroupName="fx" Margin="0,0,8,0" Checked="FxMode_Checked"/>
-                            <RadioButton x:Name="FxTriangles" Style="{StaticResource SegButton}" Content="Constellations"
-                                         GroupName="fx" Margin="0,0,8,0" Checked="FxMode_Checked"/>
-                            <RadioButton x:Name="FxStars" Style="{StaticResource SegButton}" Content="Constellations 2"
+                            <RadioButton x:Name="FxTriangles" Style="{StaticResource SegButton}" Content="Geometry"
                                          GroupName="fx" Margin="0,0,8,0" Checked="FxMode_Checked"/>
                             <RadioButton x:Name="FxSnow" Style="{StaticResource SegButton}" Content="Snow"
                                          GroupName="fx" Margin="0,0,8,0" Checked="FxMode_Checked"/>

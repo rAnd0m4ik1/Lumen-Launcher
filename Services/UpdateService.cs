@@ -108,6 +108,20 @@ public static class UpdateService
         await CheckAsync(report: false);
     }
 
+    public static bool ShouldAutoInstall(UpdateRelease? rel) =>
+        rel != null && AppServices.Settings.AutoUpdate && !Blocked;
+
+    public static async Task<bool> AutoUpdateAsync(CancellationToken ct = default)
+    {
+        if (!AppServices.Settings.AutoUpdate || Busy) return false;
+        var rel = await CheckAsync(report: true);
+        if (!ShouldAutoInstall(rel) || Busy) return false;
+        await StageAsync(ct);
+        if (!Staged || Blocked) return false;
+        RestartToApply();
+        return true;
+    }
+
     public static async Task<UpdateRelease?> CheckAsync(bool report = true)
     {
         if (Busy) return null;

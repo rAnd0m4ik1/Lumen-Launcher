@@ -15,20 +15,10 @@ namespace CraftDeck.Views;
 public partial class DetailView : UserControl
 {
     private const int LogTab = 4;
-    private const int NetworkTab = 6;
 
     private readonly Instance _inst;
     private readonly StringBuilder _pending = new();
     private readonly DispatcherTimer _logTimer;
-    private readonly DispatcherTimer _netTimer;
-    private List<int> _ports = new();
-    private string _rowsSig = "";
-    private string _lanSig = "";
-    private bool _netAction;
-    private static PeerNetwork? _room;
-    private static string _roomCode = "";
-    private static string _roomNote = "";
-    private static readonly Dictionary<(string, int), int> _tunnels = new();
     private GameSession? _bound;
     private DateTime? _exitedAt;
     private bool _wasRunning;
@@ -49,13 +39,10 @@ public partial class DetailView : UserControl
         ShowIcon();
         _logTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
         _logTimer.Tick += (_, _) => FlushLog();
-        _netTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-        _netTimer.Tick += (_, _) => RefreshNet();
         LogBox.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(OnLogScroll), true);
         Loaded += (_, _) =>
         {
             RunningGames.Changed += OnGamesChanged;
-            ShareWorld.Changed += RefreshNet;
             _wasRunning = RunningGames.IsRunning(inst.Config.Id);
             UpdatePlayButton();
             ShowTab();
@@ -63,9 +50,6 @@ public partial class DetailView : UserControl
         Unloaded += (_, _) =>
         {
             RunningGames.Changed -= OnGamesChanged;
-            ShareWorld.Changed -= RefreshNet;
-            _netTimer.Stop();
-            LanWorlds.Stop();
             UnbindLog();
             _menuLoad?.Cancel();
         };
@@ -84,10 +68,9 @@ public partial class DetailView : UserControl
     {
         UpdatePlayButton();
         var running = RunningGames.IsRunning(_inst.Config.Id);
-        if (running && !_wasRunning && IsLoaded && Tabs.SelectedIndex != NetworkTab) Tabs.SelectedIndex = LogTab;
+        if (running && !_wasRunning && IsLoaded) Tabs.SelectedIndex = LogTab;
         _wasRunning = running;
         if (Tabs.SelectedIndex == LogTab) BindLog();
-        if (Tabs.SelectedIndex == NetworkTab) RefreshNet();
     }
 
     private void ShowTab()
@@ -96,23 +79,10 @@ public partial class DetailView : UserControl
         UpdateFilterBox();
         if (Tabs.SelectedIndex == LogTab)
         {
-            _netTimer.Stop();
-            LanWorlds.Stop();
             BindLog();
             return;
         }
         UnbindLog();
-        if (Tabs.SelectedIndex == NetworkTab)
-        {
-            LanWorlds.Start();
-            _netTimer.Start();
-            RefreshNet();
-        }
-        else
-        {
-            _netTimer.Stop();
-            LanWorlds.Stop();
-        }
         _ = RefreshTab();
     }
 
@@ -400,248 +370,6 @@ public partial class DetailView : UserControl
         await RefreshTab();
     }
 
-    private sealed record WorldRow(string Title, string Sub, Visibility Join, PeerInfo Peer);
-    private sealed record LanRow(string Title, string Sub, Visibility Join, LanWorld World);
-
-    private void RefreshNet()
-    {
-        if (_netAction) return;
-        var session = RunningGames.Of(_inst.Config.Id);
-        Render(session is { Running: true } && !session.Proc.HasExited, _room);
-    }
-
-    private void ApplyPorts(List<int> ports)
-    {
-        if (ports.SequenceEqual(_ports)) return;
-        _ports = ports;
-
-        var items = ports.Select(p => p.ToString()).ToList();
-        var keep = PortPick.SelectedItem as string;
-        PortPick.ItemsSource = items;
-        var wanted = ShareWorld.Port.ToString();
-        if (items.Contains(wanted)) PortPick.SelectedItem = wanted;
-        else if (keep != null && items.Contains(keep)) PortPick.SelectedItem = keep;
-        else PortPick.SelectedIndex = items.Count > 0 ? 0 : -1;
-    }
-
-    private void Render(bool running, PeerNetwork? room)
-    {
-        if (room == null)
-        {
-            NetState.Text = _roomNote != "" ? _roomNote
-                : "Create a game and send the code to a friend, or paste the code they sent you.";
-            NetStart.Visibility = Visibility.Visible;
-            NetLive.Visibility = Visibility.Collapsed;
-            CreateBtn.IsEnabled = true;
-            JoinBtn.IsEnabled = true;
-        }
-        else
-        {
-            NetState.Text = room.IsHost ? "Your game is live. Send this code to a friend:"
-                : "You are in your friend's game. The same code invites others:";
-            NetStart.Visibility = Visibility.Collapsed;
-            NetLive.Visibility = Visibility.Visible;
-            CodeText.Text = _roomCode;
-        }
-
-        var ports = ShareWorld.Ports;
-        ApplyPorts(ports);
-        var sharing = ReferenceEquals(ShareWorld.Owner, _inst);
-        var shared = ShareWorld.WorldName;
-        ShareName.Text = shared != "" && ShareWorld.Port > 0
-            ? $"Sharing “{shared}” · port {ShareWorld.Port}"
-            : $"Sharing “{shared}”";
-        ShareName.Visibility = sharing && shared != "" ? Visibility.Visible : Visibility.Collapsed;
-        ShareBtn.Content = sharing ? "Stop sharing" : "Share this world";
-        ShareBtn.IsEnabled = room != null;
-        PortPick.Visibility = sharing && ports.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
-        ShareState.Text = room == null ? "Start a game first, then your world can be seen inside it."
-            : sharing && running && ShareWorld.Port > 0 ? "Friends can join this world straight from their launcher."
-            : sharing && running ? "In game press Esc → Open to LAN, the port shows up here."
-            : sharing ? "Start this pack, enter a world, then press Esc → Open to LAN."
-            : ShareWorld.Owner != null ? "Another pack is sharing its world. Stop it there to share this one."
-            : "Not shared: your friends see only their own worlds.";
-
-        var rows = room?.Peers.Select(RowFor).ToList() ?? new List<WorldRow>();
-        var ready = rows.Count(r => r.Join == Visibility.Visible);
-        var here = room?.Peers.Count(p => p.State == PeerState.Online) ?? 0;
-        RoomState.Text = room == null ? "You are not in a game yet."
-            : here == 0 ? "Nobody else is here yet."
-            : ready == 0 ? $"{here} friend{(here == 1 ? "" : "s")} in, no world shared yet."
-            : $"{ready} world{(ready == 1 ? "" : "s")} ready to join.";
-
-        var sig = string.Join("|", rows.Select(r => $"{r.Title}|{r.Sub}|{r.Join}"));
-        if (sig != _rowsSig)
-        {
-            _rowsSig = sig;
-            WorldList.ItemsSource = rows;
-        }
-
-        var lanRows = LanWorlds.Worlds.Select(w => new LanRow(
-            w.Motd != "" ? w.Motd : "LAN world",
-            $"{w.Address} · port {w.Port}", Visibility.Visible, w)).ToList();
-        LanState.Text = lanRows.Count == 0
-            ? "Nothing found on the local network. In game press Esc → Open to LAN, the world shows up here."
-            : "Worlds opened to LAN nearby — these need no code.";
-        var lanSig = string.Join("|", lanRows.Select(r => $"{r.Title}|{r.Sub}"));
-        if (lanSig != _lanSig)
-        {
-            _lanSig = lanSig;
-            LanList.ItemsSource = lanRows;
-        }
-    }
-
-    private static WorldRow RowFor(PeerInfo p)
-    {
-        var where = p.Endpoint.Address.ToString();
-        if (p.State != PeerState.Online)
-            return new WorldRow(p.State == PeerState.Connecting ? "Connecting…" : "Lost touch",
-                where, Visibility.Collapsed, p);
-        if (p.WorldPort <= 0)
-            return new WorldRow("In the game", where + " · shares no world", Visibility.Collapsed, p);
-        return new WorldRow(p.WorldName != "" ? p.WorldName : "Friend's world",
-            where + " · port " + p.WorldPort, Visibility.Visible, p);
-    }
-
-    private void PortPick_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (!ReferenceEquals(ShareWorld.Owner, _inst)) return;
-        if (PortPick.SelectedItem is string s && int.TryParse(s, out var port)) ShareWorld.Pick(port);
-    }
-
-    private void CopyCode_Click(object sender, RoutedEventArgs e)
-    {
-        if (CodeText.Text.Length == 0) return;
-        try { Clipboard.SetText(CodeText.Text); } catch { return; }
-        MainWindow.Main!.SetIdle("Code copied");
-    }
-
-    private async void Create_Click(object sender, RoutedEventArgs e)
-    {
-        if (_room != null || _netAction) return;
-        _netAction = true;
-        _roomNote = "";
-        CreateBtn.IsEnabled = false;
-        JoinBtn.IsEnabled = false;
-        NetState.Text = "Finding your address…";
-        try
-        {
-            var net = await PeerNetwork.HostAsync();
-            if (net == null)
-                _roomNote = "Could not find your address on the internet. Check the connection and try again.";
-            else
-            {
-                _room = net;
-                _roomCode = net.Code;
-                _tunnels.Clear();
-                _rowsSig = "";
-            }
-        }
-        finally
-        {
-            _netAction = false;
-            RefreshNet();
-        }
-    }
-
-    private async void Join_Click(object sender, RoutedEventArgs e)
-    {
-        if (_netAction || _room != null) return;
-        if (!NetCode.TryParse(CodeBox.Text, out var invite))
-        {
-            _roomNote = "That code is not right — 20 letters in groups of five, the way your friend sent it.";
-            RefreshNet();
-            return;
-        }
-
-        _netAction = true;
-        _roomNote = "";
-        CreateBtn.IsEnabled = false;
-        JoinBtn.IsEnabled = false;
-        NetState.Text = "Reaching your friend…";
-        try
-        {
-            var net = await PeerNetwork.JoinAsync(invite);
-            if (net == null)
-                _roomNote = "Nobody answered that code. Check it with your friend — their Lumen has to stay open.";
-            else
-            {
-                _room = net;
-                _roomCode = NetCode.Create(invite.Host, invite.Key);
-                _tunnels.Clear();
-                _rowsSig = "";
-            }
-        }
-        finally
-        {
-            _netAction = false;
-            RefreshNet();
-        }
-    }
-
-    private async void Leave_Click(object sender, RoutedEventArgs e)
-    {
-        var room = _room;
-        if (room == null) return;
-        _room = null;
-        _roomCode = "";
-        _roomNote = "";
-        _tunnels.Clear();
-        _rowsSig = "";
-        ShareWorld.Stop();
-        RefreshNet();
-        await room.DisposeAsync();
-    }
-
-    private void Share_Click(object sender, RoutedEventArgs e)
-    {
-        var room = _room;
-        if (room == null) return;
-        if (ReferenceEquals(ShareWorld.Owner, _inst)) ShareWorld.Stop();
-        else ShareWorld.Start(_inst, room);
-        RefreshNet();
-    }
-
-    private void Connect_Click(object sender, RoutedEventArgs e)
-    {
-        var room = _room;
-        if (sender is not Button { Tag: WorldRow row } || room == null) return;
-        if (RunningGames.IsRunning(_inst.Config.Id))
-        {
-            RoomState.Text = "Stop this pack first, then connect.";
-            return;
-        }
-
-        var key = (row.Peer.Endpoint.ToString(), row.Peer.WorldPort);
-        if (!_tunnels.TryGetValue(key, out var local))
-        {
-            local = room.OpenLocalTunnel(row.Peer);
-            if (local <= 0)
-            {
-                RoomState.Text = "That world is not reachable right now.";
-                return;
-            }
-            _tunnels[key] = local;
-        }
-        _ = PlayFlow.PlayAsync(_inst, this, PlayBtn, $"127.0.0.1:{local}");
-    }
-
-    private void LanConnect_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not Button { Tag: LanRow row }) return;
-        if (RunningGames.IsRunning(_inst.Config.Id))
-        {
-            LanState.Text = "Stop this pack first, then connect.";
-            return;
-        }
-        _ = PlayFlow.PlayAsync(_inst, this, PlayBtn, $"{row.World.Address}:{row.World.Port}");
-    }
-
-    private void CodeBox_KeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter) Join_Click(sender, new RoutedEventArgs());
-    }
-
     private void Back_Click(object sender, RoutedEventArgs e) => MainWindow.Main!.GoInstances();
     private void Add_Click(object sender, RoutedEventArgs e) => MainWindow.Main!.GoBrowse(_inst.Config.Id);
 
@@ -661,14 +389,4 @@ public partial class DetailView : UserControl
     }
 
     private void OpenGame_Click(object sender, RoutedEventArgs e) => Process.Start("explorer.exe", _inst.GameDir);
-    private void OpenSaves_Click(object sender, RoutedEventArgs e)
-    {
-        Directory.CreateDirectory(Path.Combine(_inst.GameDir, "saves"));
-        Process.Start("explorer.exe", Path.Combine(_inst.GameDir, "saves"));
-    }
-    private void OpenConfig_Click(object sender, RoutedEventArgs e)
-    {
-        Directory.CreateDirectory(_inst.ConfigDir);
-        Process.Start("explorer.exe", _inst.ConfigDir);
-    }
 }

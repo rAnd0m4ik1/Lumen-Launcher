@@ -148,7 +148,6 @@ public partial class AppearanceView : UserControl
     {
         if (_suppress) return;
         var mode = ReferenceEquals(sender, FxOff) ? FxMode.Off
-            : ReferenceEquals(sender, FxStars) ? FxMode.Stars
             : ReferenceEquals(sender, FxSnow) ? FxMode.Snow
             : ReferenceEquals(sender, FxBubbles) ? FxMode.Bubbles
             : FxMode.Triangles;
@@ -187,6 +186,15 @@ public partial class AppearanceView : UserControl
         s.Save();
         ThemeService.ApplyBackground(ThemeService.CurrentBackground, style);
         RefreshBackgroundPreviews(style);
+    }
+
+    private void Translucent_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_suppress) return;
+        var s = AppServices.Settings;
+        s.TranslucentCards = ReferenceEquals(sender, TranslucentOn);
+        s.Save();
+        ThemeService.ApplyTranslucency(s.TranslucentCards);
     }
 
     private void ThemeMode_Checked(object sender, RoutedEventArgs e)
@@ -233,10 +241,11 @@ public partial class AppearanceView : UserControl
         var pixel = string.Equals(s.UiStyle, "pixel", StringComparison.OrdinalIgnoreCase);
         UiPixel.IsChecked = pixel;
         UiSmooth.IsChecked = !pixel;
+        TranslucentOn.IsChecked = s.TranslucentCards;
+        TranslucentOff.IsChecked = !s.TranslucentCards;
         var fx = BackgroundFX.ParseMode(s.BackgroundFx);
         FxOff.IsChecked = fx == FxMode.Off;
         FxTriangles.IsChecked = fx == FxMode.Triangles;
-        FxStars.IsChecked = fx == FxMode.Stars;
         FxSnow.IsChecked = fx == FxMode.Snow;
         FxBubbles.IsChecked = fx == FxMode.Bubbles;
         var style = BackgroundCatalog.ParseStyle(s.BackgroundStyle);

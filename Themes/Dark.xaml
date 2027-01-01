@@ -31,6 +31,12 @@
         <GradientStop Color="#FF1B202B" Offset="1"/>
     </LinearGradientBrush>
     <SolidColorBrush x:Key="CardHoverBrush" Color="{StaticResource CardHoverColor}"/>
+    <LinearGradientBrush x:Key="GlassCardBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{StaticResource CardColor}" Offset="0"/>
+        <GradientStop Color="#FF1B202B" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="GlassCardHoverBrush" Color="{StaticResource CardHoverColor}"/>
+    <SolidColorBrush x:Key="CardEdgeBrush" Color="#14FFFFFF"/>
     <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}"/>
     <SolidColorBrush x:Key="AccentDimBrush" Color="{StaticResource AccentDimColor}"/>
     <SolidColorBrush x:Key="AccentFgBrush" Color="#FF06130A"/>
@@ -59,7 +65,6 @@
     <CornerRadius x:Key="RadBtn">9</CornerRadius>
     <CornerRadius x:Key="RadChip">7</CornerRadius>
     <CornerRadius x:Key="RadPill">99</CornerRadius>
-    <CornerRadius x:Key="RadTop">13,13,0,0</CornerRadius>
     <CornerRadius x:Key="RadSwatch">6</CornerRadius>
     <CornerRadius x:Key="RadSwatchSm">3</CornerRadius>
     <CornerRadius x:Key="RadRing">8</CornerRadius>
@@ -836,6 +841,55 @@
         </Setter>
     </Style>
 
+    <Style x:Key="Switch" TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid Background="Transparent" Width="44" Height="24">
+                        <Border x:Name="track" CornerRadius="{DynamicResource RadPill}" Background="{DynamicResource Bg2Brush}"
+                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{DynamicResource EdgeBase}"/>
+                        <Border x:Name="ring" CornerRadius="{DynamicResource RadPill}" Margin="-3" Opacity="0" IsHitTestVisible="False"
+                                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="{DynamicResource EdgeRing}"/>
+                        <Border x:Name="thumb" Width="16" Height="16" CornerRadius="{DynamicResource RadPill}"
+                                Background="{DynamicResource SubtleBrush}" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                Margin="4,0,0,0" RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform/>
+                            </Border.RenderTransform>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="track" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                            <Setter TargetName="track" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            <Setter TargetName="thumb" Property="Background" Value="{DynamicResource AccentFgBrush}"/>
+                            <Setter TargetName="thumb" Property="Margin" Value="24,0,0,0"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="track" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="thumb" Property="RenderTransform">
+                                <Setter.Value>
+                                    <ScaleTransform ScaleX="1.12" ScaleY="1.12"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="ring" Property="Opacity" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="TrackButton" TargetType="RepeatButton">
         <Setter Property="OverridesDefaultStyle" Value="True"/>
         <Setter Property="Focusable" Value="False"/>
@@ -1170,18 +1224,18 @@
     </Style>
 
     <Style x:Key="Card" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource GlassCardBrush}"/>
         <Setter Property="CornerRadius" Value="{DynamicResource RadCard}"/>
         <Setter Property="Padding" Value="14"/>
         <Setter Property="BorderThickness" Value="{DynamicResource EdgeBase}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource HairlineDarkBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource CardEdgeBrush}"/>
     </Style>
 
     <Style x:Key="HoverCard" TargetType="Border" BasedOn="{StaticResource Card}">
         <Setter Property="Cursor" Value="Hand"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource CardHoverBrush}"/>
+                <Setter Property="Background" Value="{DynamicResource GlassCardHoverBrush}"/>
                 <Setter Property="BorderBrush" Value="{DynamicResource AccentDimBrush}"/>
                 <Setter Property="BorderThickness" Value="{DynamicResource EdgeHover}"/>
             </Trigger>

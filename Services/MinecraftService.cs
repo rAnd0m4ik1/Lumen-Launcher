@@ -172,7 +172,6 @@ public class MinecraftService
 public class AssetsIndexRoot
 {
     public Dictionary<string, AssetObject> objects { get; set; } = new();
-    public int total_size { get; set; }
 }
 
 public class AssetObject

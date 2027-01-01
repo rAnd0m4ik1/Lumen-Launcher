@@ -7,7 +7,6 @@
     <CornerRadius x:Key="RadBtn">0</CornerRadius>
     <CornerRadius x:Key="RadChip">0</CornerRadius>
     <CornerRadius x:Key="RadPill">0</CornerRadius>
-    <CornerRadius x:Key="RadTop">0</CornerRadius>
     <CornerRadius x:Key="RadSwatch">0</CornerRadius>
     <CornerRadius x:Key="RadSwatchSm">0</CornerRadius>
     <CornerRadius x:Key="RadRing">0</CornerRadius>

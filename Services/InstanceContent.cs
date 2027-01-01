@@ -25,23 +25,22 @@ public static class InstanceContent
 {
     public static List<ContentItem> Mods(string dir) => Files(dir, f =>
     {
-        var meta = ReadModMeta(f);
+        var (meta, icon) = ReadMod(f);
         var name = string.IsNullOrWhiteSpace(meta.Name) ? Path.GetFileName(f) : meta.Name;
         return new ContentItem(name, IdentityLine(f, meta.Version, meta.Loader, meta.Mc), "",
-            LetterOf(name), IconOf(f, ModIconPath(f)), f);
+            LetterOf(name), icon, f);
     });
 
     public static List<ContentItem> ResourcePacks(string dir) => Files(dir, f =>
     {
-        var (_, icon) = ReadPackMeta(f);
         var name = Stem(f);
-        return new ContentItem(name, IdentityLine(f, null, null, null), "", LetterOf(name), IconOf(f, icon), f);
+        return new ContentItem(name, IdentityLine(f, null, null, null), "", LetterOf(name), PackIcon(f), f);
     });
 
     public static List<ContentItem> Shaders(string dir) => Files(dir, f =>
     {
         var name = Stem(f);
-        return new ContentItem(name, IdentityLine(f, null, null, null), "", LetterOf(name), null, f);
+        return new ContentItem(name, IdentityLine(f, null, null, null), "", LetterOf(name), PackIcon(f), f);
     });
 
     public static List<ContentItem> Worlds(string savesDir)
@@ -61,23 +60,6 @@ public static class InstanceContent
         return items;
     }
 
-    public static string LatestWorld(string savesDir)
-    {
-        var name = "";
-        var best = -1L;
-        if (!Directory.Exists(savesDir)) return name;
-        foreach (var dir in Directory.EnumerateDirectories(savesDir))
-        {
-            var level = ReadLevelDat(Path.Combine(dir, "level.dat"));
-            if (level?[0] is not string world) continue;
-            var played = level[2] is long ms ? ms : 0;
-            if (played < best) continue;
-            best = played;
-            name = world;
-        }
-        return name;
-    }
-
     private static List<ContentItem> Files(string dir, Func<string, ContentItem> build)
     {
         var items = new List<ContentItem>();
@@ -94,35 +76,268 @@ public static class InstanceContent
 
     private record ModMeta(string Name, string? Version, string? Loader, string? Mc);
 
-    private static ModMeta ReadModMeta(string file)
+    private static (ModMeta Meta, ImageSource? Icon) ReadMod(string file)
     {
         var fallback = new ModMeta(Path.GetFileName(file), null, null, null);
-        if (!IsZip(file)) return ReadNameFromDir(file) ?? fallback;
+        if (Directory.Exists(file))
+        {
+            var dirMeta = ReadNameFromDir(file) ?? fallback;
+            return (dirMeta, DirIcon(file, "icon.png", "logo.png", "pack.png"));
+        }
+        if (!IsZip(file)) return (ReadNameFromDir(file) ?? fallback, null);
         try
         {
             using var zip = ZipFile.OpenRead(file);
-            ModMeta? Try(string entry, string? loader, Func<string, (string Name, string? Version, string? Mc)> parse)
+            ModMeta? found = null;
+            string? iconHint = null;
+            string? modId = null;
+
+            var fabric = ReadEntry(zip, "fabric.mod.json");
+            if (fabric != null)
             {
-                var text = ReadEntry(zip, entry);
-                if (text == null) return null;
                 try
                 {
-                    var found = parse(text);
-                    return string.IsNullOrWhiteSpace(found.Name)
-                        ? null
-                        : new ModMeta(found.Name.Trim(), found.Version?.Trim(), loader, found.Mc);
+                    var parsed = FabricJson(fabric);
+                    if (!string.IsNullOrWhiteSpace(parsed.Name))
+                        found = new ModMeta(parsed.Name.Trim(), parsed.Version?.Trim(), "Fabric", parsed.Mc);
+                    ReadFabricIcon(fabric, out modId, out iconHint);
                 }
-                catch { return null; }
+                catch { }
             }
-            return Try("fabric.mod.json", "Fabric", FabricJson)
-                   ?? Try("quilt.mod.json", "Quilt", QuiltJson)
-                   ?? Try("META-INF/neoforge.mods.toml", "NeoForge", TomlMeta)
-                   ?? Try("META-INF/mods.toml", "Forge", TomlMeta)
-                   ?? Try("mcmod.info", null, McModInfo)
-                   ?? Try("plugin.yml", null, YamlMeta)
-                   ?? fallback;
+            if (found == null)
+            {
+                var quilt = ReadEntry(zip, "quilt.mod.json");
+                if (quilt != null)
+                {
+                    try
+                    {
+                        var parsed = QuiltJson(quilt);
+                        if (!string.IsNullOrWhiteSpace(parsed.Name))
+                            found = new ModMeta(parsed.Name.Trim(), parsed.Version?.Trim(), "Quilt", parsed.Mc);
+                        ReadQuiltIcon(quilt, out modId, out iconHint);
+                    }
+                    catch { }
+                }
+            }
+            if (found == null)
+            {
+                foreach (var (entry, loader) in new[] { ("META-INF/neoforge.mods.toml", "NeoForge"), ("META-INF/mods.toml", "Forge") })
+                {
+                    var toml = ReadEntry(zip, entry);
+                    if (toml == null) continue;
+                    try
+                    {
+                        var parsed = TomlMeta(toml);
+                        if (string.IsNullOrWhiteSpace(parsed.Name)) continue;
+                        found = new ModMeta(parsed.Name.Trim(), parsed.Version?.Trim(), loader, parsed.Mc);
+                        iconHint = TomlIcon(toml);
+                        modId = TomlId(toml);
+                        break;
+                    }
+                    catch { }
+                }
+            }
+            if (found == null)
+            {
+                var legacy = ReadEntry(zip, "mcmod.info");
+                if (legacy != null)
+                {
+                    try
+                    {
+                        var parsed = McModInfo(legacy);
+                        if (!string.IsNullOrWhiteSpace(parsed.Name))
+                            found = new ModMeta(parsed.Name.Trim(), parsed.Version?.Trim(), null, parsed.Mc);
+                        iconHint = JsonField(legacy, "logoFile");
+                        modId = JsonField(legacy, "modid");
+                    }
+                    catch { }
+                }
+            }
+            if (found == null)
+            {
+                var yml = ReadEntry(zip, "plugin.yml");
+                if (yml != null)
+                {
+                    try
+                    {
+                        var parsed = YamlMeta(yml);
+                        if (!string.IsNullOrWhiteSpace(parsed.Name))
+                            found = new ModMeta(parsed.Name.Trim(), parsed.Version?.Trim(), null, null);
+                    }
+                    catch { }
+                }
+            }
+            return (found ?? fallback, ModIcon(zip, iconHint, modId));
         }
-        catch { return fallback; }
+        catch { return (fallback, null); }
+    }
+
+    private static void ReadFabricIcon(string text, out string? id, out string? icon)
+    {
+        id = null;
+        icon = null;
+        try
+        {
+            using var doc = Json.Document(text);
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return;
+            id = Str(root, "id");
+            icon = JsonIcon(root);
+        }
+        catch { }
+    }
+
+    private static void ReadQuiltIcon(string text, out string? id, out string? icon)
+    {
+        id = null;
+        icon = null;
+        try
+        {
+            using var doc = Json.Document(text);
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return;
+            icon = JsonIcon(root);
+            if (root.TryGetProperty("quilt_loader", out var ql) && ql.ValueKind == JsonValueKind.Object)
+            {
+                id = Str(ql, "id");
+                if (ql.TryGetProperty("metadata", out var md) && md.ValueKind == JsonValueKind.Object)
+                    icon ??= JsonIcon(md);
+            }
+            if (icon == null && root.TryGetProperty("metadata", out var meta) && meta.ValueKind == JsonValueKind.Object)
+                icon = JsonIcon(meta);
+        }
+        catch { }
+    }
+
+    private static string? JsonIcon(JsonElement obj)
+    {
+        if (obj.ValueKind != JsonValueKind.Object || !obj.TryGetProperty("icon", out var icon)) return null;
+        if (icon.ValueKind == JsonValueKind.String) return icon.GetString();
+        if (icon.ValueKind != JsonValueKind.Object) return null;
+        string? first = null;
+        long best = -1;
+        foreach (var p in icon.EnumerateObject())
+        {
+            if (p.Value.ValueKind != JsonValueKind.String) continue;
+            var val = p.Value.GetString();
+            if (string.IsNullOrWhiteSpace(val)) continue;
+            first ??= val;
+            if (long.TryParse(p.Name, out var size) && size > best)
+            {
+                best = size;
+                first = val;
+            }
+        }
+        return first;
+    }
+
+    private static string? TomlIcon(string text)
+    {
+        var m = Regex.Match(text, @"(?mi)^\s*logoFile\s*=\s*[""']([^""']+)[""']");
+        return m.Success ? m.Groups[1].Value : null;
+    }
+
+    private static string? TomlId(string text)
+    {
+        var m = Regex.Match(text, @"(?mi)^\s*modId\s*=\s*[""']([^""']+)[""']");
+        return m.Success ? m.Groups[1].Value : null;
+    }
+
+    private static string? JsonField(string text, string name)
+    {
+        var m = Regex.Match(text, $@"""{name}""\s*:\s*""([^""]+)""");
+        return m.Success ? m.Groups[1].Value : null;
+    }
+
+    private static ImageSource? ModIcon(ZipArchive zip, string? hint, string? modId)
+    {
+        var candidates = new List<string>();
+        void Add(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return;
+            var norm = value.Trim().Replace('\\', '/').TrimStart('/');
+            if (norm.Length > 0 && !candidates.Contains(norm, StringComparer.OrdinalIgnoreCase)) candidates.Add(norm);
+        }
+        Add(hint);
+        if (!string.IsNullOrWhiteSpace(modId))
+        {
+            var id = modId.Trim();
+            Add($"assets/{id}/icon.png");
+            Add($"assets/{id}/logo.png");
+            Add($"{id}.png");
+            Add($"assets/{id}/{id}.png");
+            Add($"assets/{id}/textures/icon.png");
+            Add($"assets/{id}/textures/gui/icon.png");
+        }
+        Add("icon.png");
+        Add("logo.png");
+        Add("pack.png");
+        foreach (var cand in candidates)
+        {
+            var img = ZipIcon(zip, cand);
+            if (img != null) return img;
+        }
+        var match = zip.Entries
+            .Where(e => IsIconName(Path.GetFileName(e.FullName), modId))
+            .OrderBy(e => e.FullName.Count(c => c == '/' || c == '\\'))
+            .ThenBy(e => e.FullName.Length)
+            .FirstOrDefault();
+        return match != null ? DecodeEntry(match) : null;
+    }
+
+    private static bool IsIconName(string fileName, string? modId)
+    {
+        var n = fileName.ToLowerInvariant();
+        var ext = Path.GetExtension(n);
+        if (ext is not (".png" or ".jpg" or ".jpeg")) return false;
+        var stem = Path.GetFileNameWithoutExtension(n);
+        if (stem is "icon" or "logo" or "modicon" or "mod_icon" or "pack") return true;
+        return !string.IsNullOrWhiteSpace(modId) && stem.Equals(modId.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static ImageSource? ZipIcon(ZipArchive zip, string entryName)
+    {
+        var entry = zip.Entries.FirstOrDefault(e =>
+            e.FullName.Replace('\\', '/').TrimStart('/').Equals(entryName, StringComparison.OrdinalIgnoreCase));
+        return entry != null ? DecodeEntry(entry) : null;
+    }
+
+    private static ImageSource? DecodeEntry(ZipArchiveEntry entry)
+    {
+        try
+        {
+            using var s = entry.Open();
+            using var ms = new MemoryStream();
+            s.CopyTo(ms);
+            return Decode(ms.ToArray());
+        }
+        catch { return null; }
+    }
+
+    private static ImageSource? PackIcon(string file)
+    {
+        if (!IsZip(file)) return Directory.Exists(file) ? DirIcon(file, "pack.png", "icon.png", "logo.png") : null;
+        try
+        {
+            using var zip = ZipFile.OpenRead(file);
+            foreach (var name in new[] { "pack.png", "icon.png", "logo.png" })
+            {
+                var img = ZipIcon(zip, name);
+                if (img != null) return img;
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    private static ImageSource? DirIcon(string dir, params string[] names)
+    {
+        foreach (var name in names)
+        {
+            var img = IconOfFile(Path.Combine(dir, name));
+            if (img != null) return img;
+        }
+        return null;
     }
 
     private static ModMeta? ReadNameFromDir(string dir)
@@ -234,98 +449,6 @@ public static class InstanceContent
         if (!string.IsNullOrWhiteSpace(m)) parts.Add($"MC {m}");
         if (!string.IsNullOrWhiteSpace(l)) parts.Add(l!);
         return string.Join(" · ", parts);
-    }
-
-    private static (string Desc, string? Icon) ReadPackMeta(string file)
-    {
-        if (IsZip(file))
-        {
-            try
-            {
-                using var zip = ZipFile.OpenRead(file);
-                var meta = ReadEntry(zip, "pack.mcmeta");
-                if (meta != null)
-                {
-                    using var doc = Json.Document(meta);
-                    var pack = doc.RootElement.TryGetProperty("pack", out var p) ? p : doc.RootElement;
-                    return (DescOf(pack), zip.Entries.Any(e => e.FullName.Equals("pack.png", StringComparison.OrdinalIgnoreCase)) ? "pack.png" : null);
-                }
-            }
-            catch { }
-            return ("", null);
-        }
-        var json = Path.Combine(file, "pack.mcmeta");
-        if (!File.Exists(json)) return ("", null);
-        try
-        {
-            using var doc = Json.Document(File.ReadAllText(json));
-            var pack = doc.RootElement.TryGetProperty("pack", out var p) ? p : doc.RootElement;
-            return (DescOf(pack), File.Exists(Path.Combine(file, "pack.png")) ? "pack.png" : null);
-        }
-        catch { return ("", null); }
-    }
-
-    private static string DescOf(JsonElement pack)
-    {
-        if (!pack.TryGetProperty("description", out var d)) return "";
-        if (d.ValueKind == JsonValueKind.String) return StripComponents(d.GetString() ?? "");
-        if (d.ValueKind == JsonValueKind.Object && d.TryGetProperty("text", out var t) && t.ValueKind == JsonValueKind.String)
-            return t.GetString() ?? "";
-        return "";
-    }
-
-    private static string StripComponents(string desc)
-    {
-        if (desc.TrimStart().StartsWith('{'))
-        {
-            try
-            {
-                using var doc = Json.Document(desc);
-                if (doc.RootElement.TryGetProperty("text", out var t) && t.ValueKind == JsonValueKind.String)
-                    return t.GetString() ?? "";
-            }
-            catch { }
-            return "";
-        }
-        return desc;
-    }
-
-    private static string? ModIconPath(string file)
-    {
-        if (!IsZip(file)) return null;
-        try
-        {
-            using var zip = ZipFile.OpenRead(file);
-            var meta = ReadEntry(zip, "fabric.mod.json") ?? ReadEntry(zip, "quilt.mod.json");
-            if (meta == null) return null;
-            using var doc = Json.Document(meta);
-            var root = doc.RootElement.TryGetProperty("metadata", out var m) ? m : doc.RootElement;
-            if (!root.TryGetProperty("icon", out var icon)) return null;
-            if (icon.ValueKind == JsonValueKind.String) return icon.GetString();
-            if (icon.ValueKind == JsonValueKind.Object)
-                return icon.EnumerateObject().Select(p => p.Name).FirstOrDefault(n => n.EndsWith(".png", StringComparison.OrdinalIgnoreCase));
-        }
-        catch { }
-        return null;
-    }
-
-    private static ImageSource? IconOf(string file, string? entryName)
-    {
-        if (entryName == null) return null;
-        if (!IsZip(file)) return IconOfFile(Path.Combine(file, entryName));
-        try
-        {
-            using var zip = ZipFile.OpenRead(file);
-            var entry = zip.Entries.FirstOrDefault(e =>
-                e.FullName.Replace('\\', '/').TrimStart('/')
-                    .Equals(entryName.Replace('\\', '/').TrimStart('/'), StringComparison.OrdinalIgnoreCase));
-            if (entry == null) return null;
-            using var s = entry.Open();
-            using var ms = new MemoryStream();
-            s.CopyTo(ms);
-            return Decode(ms.ToArray());
-        }
-        catch { return null; }
     }
 
     private static ImageSource? IconOfFile(string path)

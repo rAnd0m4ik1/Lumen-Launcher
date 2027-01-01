@@ -6,8 +6,7 @@ namespace CraftDeck.Services;
 
 public static class PlayFlow
 {
-    public static async Task PlayAsync(Instance inst, FrameworkElement owner, Button? playBtn = null,
-        string? joinAddress = null)
+    public static async Task PlayAsync(Instance inst, FrameworkElement owner, Button? playBtn = null)
     {
         var wnd = Window.GetWindow(owner);
         var main = MainWindow.Main!;
@@ -40,7 +39,7 @@ public static class PlayFlow
                 authlib = AuthlibInjector.JarPath;
             }
 
-            var plan = AppServices.Launch.BuildPlan(inst, details, java, joinAddress, authlib);
+            var plan = AppServices.Launch.BuildPlan(inst, details, java, authlib);
             var proc = await AppServices.Launch.LaunchAsync(inst, plan, log);
             RunningGames.Track(inst, proc, log);
 

@@ -154,7 +154,6 @@ public static class LoaderService
 
     private class FabricLoaderEntry
     {
-        public string separator { get; set; } = "";
         public int build { get; set; }
         public string version { get; set; } = "";
         public bool stable { get; set; }

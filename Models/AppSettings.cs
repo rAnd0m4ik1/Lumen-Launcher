@@ -27,7 +27,9 @@ public class AppSettings
     public string BackgroundStyle { get; set; } = "gradient";
     public string BackgroundFx { get; set; } = "off";
     public string FxColor { get; set; } = Services.FxColorCatalog.Default;
+    public bool TranslucentCards { get; set; } = true;
     public DateTime LastUpdateCheck { get; set; }
+    public bool AutoUpdate { get; set; } = true;
     public string? SkipUpdateTag { get; set; }
     public string? ElyByClientId { get; set; }
     public string? ElyByClientSecret { get; set; }

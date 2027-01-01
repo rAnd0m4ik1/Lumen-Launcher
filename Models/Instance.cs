@@ -18,7 +18,6 @@ public class InstanceConfig
     public string? JavaPath { get; set; }
     public int? MaxMemoryMb { get; set; }
     public string ExtraJvmArgs { get; set; } = "";
-    public string? JoinAddress { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public DateTime LastPlayed { get; set; }
     public long PlaytimeSeconds { get; set; }
@@ -46,13 +45,9 @@ public class Instance
     [JsonIgnore]
     public string DataPacksDir => Path.Combine(GameDir, "datapacks");
     [JsonIgnore]
-    public string ConfigDir => Path.Combine(GameDir, "config");
-    [JsonIgnore]
     public string NativesDir => Path.Combine(Dir, "natives");
     [JsonIgnore]
     public string VersionJsonPath => Path.Combine(Dir, "version.json");
-    [JsonIgnore]
-    public string ExtraLibsDir => Path.Combine(Dir, "libraries");
     [JsonIgnore]
     public bool Installed => File.Exists(VersionJsonPath);
 
